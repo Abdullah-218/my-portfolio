@@ -1,0 +1,44 @@
+import type { Metadata } from 'next'
+
+import Breadcrumb from '@/components/Breadcrumb'
+import ContactSection from '@/components/ContactSection'
+import PromptHeading from '@/components/PromptHeading'
+import { getClient } from '@/lib/payload'
+
+export const metadata: Metadata = {
+  title: 'Contact',
+  description: 'Get in touch about roles, freelance work, or technical questions.',
+}
+
+export default async function ContactPage() {
+  const payload = await getClient()
+  const settings = await payload.findGlobal({ slug: 'site-settings' })
+
+  return (
+    <>
+      <Breadcrumb path="contact" />
+
+      <div className="page-head">
+        <PromptHeading>
+          cat <span className="accent">~/contact</span>
+        </PromptHeading>
+        <p className="lede">
+          The fastest way to reach me is email. The form below lands in the same inbox.
+        </p>
+      </div>
+
+      <ContactSection
+        email={settings.email}
+        location={settings.location}
+        timezone={settings.timezone}
+        availabilityLabel={settings.availabilityLabel}
+        stack={settings.stack}
+        githubUrl={settings.githubUrl}
+        linkedinUrl={settings.linkedinUrl}
+        calendlyUrl={settings.calendlyUrl}
+        meetingLabel={settings.meetingLabel}
+        ownerName={settings.name}
+      />
+    </>
+  )
+}

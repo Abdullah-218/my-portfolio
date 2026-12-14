@@ -69,6 +69,21 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    documents: Document;
+    projects: Project;
+    posts: Post;
+    skills: Skill;
+    'timeline-entries': TimelineEntry;
+    'now-items': NowItem;
+    'gallery-shots': GalleryShot;
+    'recommendation-authors': RecommendationAuthor;
+    recommendations: Recommendation;
+    'contact-submissions': ContactSubmission;
+    'work-experience': WorkExperience;
+    education: Education;
+    certifications: Certification;
+    achievements: Achievement;
+    publications: Publication;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,17 +93,38 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    skills: SkillsSelect<false> | SkillsSelect<true>;
+    'timeline-entries': TimelineEntriesSelect<false> | TimelineEntriesSelect<true>;
+    'now-items': NowItemsSelect<false> | NowItemsSelect<true>;
+    'gallery-shots': GalleryShotsSelect<false> | GalleryShotsSelect<true>;
+    'recommendation-authors': RecommendationAuthorsSelect<false> | RecommendationAuthorsSelect<true>;
+    recommendations: RecommendationsSelect<false> | RecommendationsSelect<true>;
+    'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
+    'work-experience': WorkExperienceSelect<false> | WorkExperienceSelect<true>;
+    education: EducationSelect<false> | EducationSelect<true>;
+    certifications: CertificationsSelect<false> | CertificationsSelect<true>;
+    achievements: AchievementsSelect<false> | AchievementsSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    sections: Section;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    sections: SectionsSelect<false> | SectionsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -122,7 +158,8 @@ export interface UserAuthOperations {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -144,12 +181,84 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Upload once, then pick a crop ratio and focal point for each placement.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
+  id: number;
+  /**
+   * Describe the image for screen readers and SEO.
+   */
   alt: string;
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    wide?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    portrait?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    gallery?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * PDF files only. Replace the résumé by uploading a new file, then selecting it in Site settings.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * Internal label, e.g. "Résumé".
+   */
+  title: string;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -163,11 +272,450 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * The homepage shows the lowest featured ranks first. Raise "Featured count" in Site settings to show more.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  /**
+   * URL segment, e.g. "trading-dashboard".
+   */
+  slug: string;
+  shortDescription: string;
+  /**
+   * One block per case-study section. New projects start with the standard template — fill in the ones you need, delete the rest. Each heading becomes sticky "on this page" navigation.
+   */
+  sections?:
+    | {
+        /**
+         * Rendered with a leading "##" and used as the anchor.
+         */
+        heading: string;
+        body?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Screenshots shown under the section copy.
+         */
+        images?:
+          | {
+              image: number | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Legacy free-form body. Only rendered when "Sections" is empty.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * e.g. "Sole developer".
+   */
+  role?: string | null;
+  startedAt?: string | null;
+  /**
+   * Leave empty for an ongoing project.
+   */
+  endedAt?: string | null;
+  tech?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  liveUrl?: string | null;
+  repoUrl?: string | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Tagline printed over the cover image.
+   */
+  coverCaption?: string | null;
+  gallery?:
+    | {
+        image: number | Media;
+        /**
+         * Tagline printed over the image.
+         */
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * 1 = first featured project. Leave empty to hide from the featured list.
+   */
+  featuredRank?: number | null;
+  published?: boolean | null;
+  /**
+   * Order on /projects.
+   */
+  displayOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  tags?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Tagline printed over the cover image.
+   */
+  coverCaption?: string | null;
+  publishedAt?: string | null;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Drag rows to reorder. Uncheck "visible" to hide a skill without deleting it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills".
+ */
+export interface Skill {
+  id: number;
+  label: string;
+  category: 'Backend' | 'Frontend' | 'Database' | 'Infrastructure' | 'AI / ML' | 'Tools';
+  /**
+   * Optional 0-100.
+   */
+  level?: number | null;
+  order?: number | null;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The "how I got here" timeline on the About page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries".
+ */
+export interface TimelineEntry {
+  id: number;
+  year: number;
+  title: string;
+  body: string;
+  order?: number | null;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The "Currently" cards on the About page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "now-items".
+ */
+export interface NowItem {
+  id: number;
+  verb: 'BUILDING' | 'READING' | 'LEARNING' | 'LISTENING' | 'EXPLORING';
+  what: string;
+  detail: string;
+  order?: number | null;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Lifestyle photos on the About page. Crop and focal point are set on the image itself.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery-shots".
+ */
+export interface GalleryShot {
+  id: number;
+  image: number | Media;
+  /**
+   * Tagline printed over the photo, e.g. "~/me/coffee.webp". Defaults to ~/me/<file>.
+   */
+  caption?: string | null;
+  order?: number | null;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recommendation-authors".
+ */
+export interface RecommendationAuthor {
+  id: number;
+  provider: 'github' | 'linkedin';
+  providerId: string;
+  displayName: string;
+  username?: string | null;
+  avatarUrl?: string | null;
+  profileUrl?: string | null;
+  verifiedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Visitors verify with GitHub before submitting. Nothing is public until you set status to approved.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recommendations".
+ */
+export interface Recommendation {
+  id: number;
+  /**
+   * One recommendation per verified author.
+   */
+  author: number | RecommendationAuthor;
+  comment: string;
+  status: 'pending' | 'approved' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-submissions".
+ */
+export interface ContactSubmission {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  status?: ('new' | 'read' | 'archived') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Published content the portfolio assistant can answer from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-experience".
+ */
+export interface WorkExperience {
+  id: number;
+  role: string;
+  organization: string;
+  /**
+   * Free text, e.g. "Mar 2024 – present".
+   */
+  period?: string | null;
+  location?: string | null;
+  /**
+   * What you did and shipped.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional public URL.
+   */
+  link?: string | null;
+  order?: number | null;
+  /**
+   * Uncheck to hide from the assistant.
+   */
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Published content the portfolio assistant can answer from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "education".
+ */
+export interface Education {
+  id: number;
+  qualification: string;
+  institution: string;
+  /**
+   * Free text, e.g. "2019 – 2023".
+   */
+  period?: string | null;
+  location?: string | null;
+  /**
+   * Focus, thesis, relevant work.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional public URL.
+   */
+  link?: string | null;
+  order?: number | null;
+  /**
+   * Uncheck to hide from the assistant.
+   */
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Published content the portfolio assistant can answer from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certifications".
+ */
+export interface Certification {
+  id: number;
+  title: string;
+  issuer: string;
+  /**
+   * Free text, e.g. "Aug 2024".
+   */
+  issuedAt?: string | null;
+  credentialId?: string | null;
+  /**
+   * One or two lines.
+   */
+  summary?: string | null;
+  /**
+   * Optional public URL.
+   */
+  link?: string | null;
+  order?: number | null;
+  /**
+   * Uncheck to hide from the assistant.
+   */
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Published content the portfolio assistant can answer from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements".
+ */
+export interface Achievement {
+  id: number;
+  title: string;
+  year?: string | null;
+  summary: string;
+  /**
+   * Optional public URL.
+   */
+  link?: string | null;
+  order?: number | null;
+  /**
+   * Uncheck to hide from the assistant.
+   */
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Published content the portfolio assistant can answer from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  title: string;
+  /**
+   * Blog, journal, conference, podcast…
+   */
+  venue?: string | null;
+  year?: string | null;
+  summary?: string | null;
+  /**
+   * Optional public URL.
+   */
+  link?: string | null;
+  order?: number | null;
+  /**
+   * Uncheck to hide from the assistant.
+   */
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +732,80 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'skills';
+        value: number | Skill;
+      } | null)
+    | ({
+        relationTo: 'timeline-entries';
+        value: number | TimelineEntry;
+      } | null)
+    | ({
+        relationTo: 'now-items';
+        value: number | NowItem;
+      } | null)
+    | ({
+        relationTo: 'gallery-shots';
+        value: number | GalleryShot;
+      } | null)
+    | ({
+        relationTo: 'recommendation-authors';
+        value: number | RecommendationAuthor;
+      } | null)
+    | ({
+        relationTo: 'recommendations';
+        value: number | Recommendation;
+      } | null)
+    | ({
+        relationTo: 'contact-submissions';
+        value: number | ContactSubmission;
+      } | null)
+    | ({
+        relationTo: 'work-experience';
+        value: number | WorkExperience;
+      } | null)
+    | ({
+        relationTo: 'education';
+        value: number | Education;
+      } | null)
+    | ({
+        relationTo: 'certifications';
+        value: number | Certification;
+      } | null)
+    | ({
+        relationTo: 'achievements';
+        value: number | Achievement;
+      } | null)
+    | ({
+        relationTo: 'publications';
+        value: number | Publication;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +815,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +838,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -241,6 +849,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -265,6 +874,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  caption?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -276,6 +886,315 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        square?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        wide?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        portrait?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        gallery?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  shortDescription?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        images?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  description?: T;
+  role?: T;
+  startedAt?: T;
+  endedAt?: T;
+  tech?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  liveUrl?: T;
+  repoUrl?: T;
+  coverImage?: T;
+  coverCaption?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  featuredRank?: T;
+  published?: T;
+  displayOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  excerpt?: T;
+  content?: T;
+  tags?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  coverImage?: T;
+  coverCaption?: T;
+  publishedAt?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills_select".
+ */
+export interface SkillsSelect<T extends boolean = true> {
+  label?: T;
+  category?: T;
+  level?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries_select".
+ */
+export interface TimelineEntriesSelect<T extends boolean = true> {
+  year?: T;
+  title?: T;
+  body?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "now-items_select".
+ */
+export interface NowItemsSelect<T extends boolean = true> {
+  verb?: T;
+  what?: T;
+  detail?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery-shots_select".
+ */
+export interface GalleryShotsSelect<T extends boolean = true> {
+  image?: T;
+  caption?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recommendation-authors_select".
+ */
+export interface RecommendationAuthorsSelect<T extends boolean = true> {
+  provider?: T;
+  providerId?: T;
+  displayName?: T;
+  username?: T;
+  avatarUrl?: T;
+  profileUrl?: T;
+  verifiedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recommendations_select".
+ */
+export interface RecommendationsSelect<T extends boolean = true> {
+  author?: T;
+  comment?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-submissions_select".
+ */
+export interface ContactSubmissionsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "work-experience_select".
+ */
+export interface WorkExperienceSelect<T extends boolean = true> {
+  role?: T;
+  organization?: T;
+  period?: T;
+  location?: T;
+  summary?: T;
+  link?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "education_select".
+ */
+export interface EducationSelect<T extends boolean = true> {
+  qualification?: T;
+  institution?: T;
+  period?: T;
+  location?: T;
+  summary?: T;
+  link?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certifications_select".
+ */
+export interface CertificationsSelect<T extends boolean = true> {
+  title?: T;
+  issuer?: T;
+  issuedAt?: T;
+  credentialId?: T;
+  summary?: T;
+  link?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "achievements_select".
+ */
+export interface AchievementsSelect<T extends boolean = true> {
+  title?: T;
+  year?: T;
+  summary?: T;
+  link?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  title?: T;
+  venue?: T;
+  year?: T;
+  summary?: T;
+  link?: T;
+  order?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +1235,199 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  name: string;
+  /**
+   * Your role line. Shown under the name in the hero.
+   */
+  headline: string;
+  /**
+   * One or two proof sentences for the hero.
+   */
+  tagline: string;
+  /**
+   * Shown next to your name on the About page and links to GitHub.
+   */
+  handle?: string | null;
+  /**
+   * Source mark for the browser-tab icon. The files actually served (public/favicon.ico, favicon-32x32.png, favicon-16x16.png, apple-touch-icon.png) are static exports of this logo — regenerate them if you replace it.
+   */
+  logo?: (number | null) | Media;
+  portrait?: (number | null) | Media;
+  /**
+   * Shape of the portrait frame on the home hero and the About page. Use "Original" to keep the photo exactly as uploaded.
+   */
+  portraitSize?: ('3:4' | '4:5' | '1:1' | '4:3' | '16:9' | 'original') | null;
+  /**
+   * Extra links shown in the footer.
+   */
+  socials?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  email: string;
+  /**
+   * Shown in the contact block, e.g. "Remote".
+   */
+  location?: string | null;
+  /**
+   * Appended to the location, e.g. "GMT+5".
+   */
+  timezone?: string | null;
+  availabilityOpen?: boolean | null;
+  /**
+   * The status value in the contact block.
+   */
+  availabilityLabel?: string | null;
+  /**
+   * The stack value in the contact block.
+   */
+  stack?: string | null;
+  githubUrl?: string | null;
+  linkedinUrl?: string | null;
+  /**
+   * Scheduling link that creates a Google Meet automatically (Cal.com, Calendly or a Google Calendar appointment schedule with Google Meet connected). Leave empty to fall back to a prefilled Google Calendar invite.
+   */
+  calendlyUrl?: string | null;
+  /**
+   * Button label. Defaults to "schedule a meeting".
+   */
+  meetingLabel?: string | null;
+  /**
+   * Upload the PDF in Documents, then select it here. Used by the About page resume row, the hero button and the terminal.
+   */
+  resumeFile?: (number | null) | Document;
+  /**
+   * Fallback external link, used only when no PDF is uploaded above.
+   */
+  resumeUrl?: string | null;
+  /**
+   * The long-form bio on /about.
+   */
+  about?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * How many Gallery shots the "A few moments" strip shows, in Gallery order.
+   */
+  galleryCount?: number | null;
+  /**
+   * How many featured projects the homepage shows, chosen by featured rank.
+   */
+  featuredCount: number;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  ogImage?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections".
+ */
+export interface Section {
+  id: number;
+  homepage?:
+    | {
+        key: 'hero' | 'featuredProjects' | 'recommendations' | 'contact';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  about?:
+    | {
+        key: 'bio' | 'gallery' | 'timeline' | 'now' | 'socials';
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  name?: T;
+  headline?: T;
+  tagline?: T;
+  handle?: T;
+  logo?: T;
+  portrait?: T;
+  portraitSize?: T;
+  socials?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  email?: T;
+  location?: T;
+  timezone?: T;
+  availabilityOpen?: T;
+  availabilityLabel?: T;
+  stack?: T;
+  githubUrl?: T;
+  linkedinUrl?: T;
+  calendlyUrl?: T;
+  meetingLabel?: T;
+  resumeFile?: T;
+  resumeUrl?: T;
+  about?: T;
+  galleryCount?: T;
+  featuredCount?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  ogImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections_select".
+ */
+export interface SectionsSelect<T extends boolean = true> {
+  homepage?:
+    | T
+    | {
+        key?: T;
+        enabled?: T;
+        id?: T;
+      };
+  about?:
+    | T
+    | {
+        key?: T;
+        enabled?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -7,9 +8,32 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Documents } from './collections/Documents'
+import { Projects } from './collections/Projects'
+import { Posts } from './collections/Posts'
+import { Skills } from './collections/Skills'
+import { TimelineEntries } from './collections/TimelineEntries'
+import { NowItems } from './collections/NowItems'
+import { GalleryShots } from './collections/GalleryShots'
+import { RecommendationAuthors } from './collections/RecommendationAuthors'
+import { Recommendations } from './collections/Recommendations'
+import { ContactSubmissions } from './collections/ContactSubmissions'
+import {
+  Achievements,
+  Certifications,
+  Education,
+  Publications,
+  WorkExperience,
+} from './collections/Knowledge'
+import { SiteSettings } from './globals/SiteSettings'
+import { Sections } from './globals/Sections'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Optional: with RESEND_API_KEY set, Payload sends through Resend (used by the
+// contact form notification). Without it, Payload's console transport logs mail.
+const resendApiKey = process.env.RESEND_API_KEY
 
 export default buildConfig({
   admin: {
@@ -17,8 +41,30 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: {
+      titleSuffix: ' · Portfolio admin',
+    },
   },
-  collections: [Users, Media],
+  collections: [
+    Users,
+    Media,
+    Documents,
+    Projects,
+    Posts,
+    Skills,
+    TimelineEntries,
+    NowItems,
+    GalleryShots,
+    RecommendationAuthors,
+    Recommendations,
+    ContactSubmissions,
+    WorkExperience,
+    Education,
+    Certifications,
+    Achievements,
+    Publications,
+  ],
+  globals: [SiteSettings, Sections],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -30,5 +76,14 @@ export default buildConfig({
     },
   }),
   sharp,
+  ...(resendApiKey
+    ? {
+        email: resendAdapter({
+          apiKey: resendApiKey,
+          defaultFromAddress: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
+          defaultFromName: process.env.RESEND_FROM_NAME || 'Portfolio-Contact',
+        }),
+      }
+    : {}),
   plugins: [],
 })
