@@ -2213,6 +2213,32 @@ main.shell {
   text-wrap: pretty;
 }
 
+/* Page head with a right-hand aside (e.g. ~/contact · replies in < 24h) */
+.page-head--with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 32px;
+  row-gap: 20px;
+}
+
+.page-head__main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .page-head--with-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-head--with-aside .section__aside {
+    text-align: left;
+  }
+}
+
 /* Tagline printed over any image the admin supplies. */
 .media-tag {
   position: absolute;

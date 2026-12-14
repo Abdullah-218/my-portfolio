@@ -18,12 +18,19 @@ export default async function ContactPage() {
     <>
       <Breadcrumb path="contact" />
 
-      <div className="page-head">
-        <PromptHeading>
-          cat <span className="accent">~/contact</span>
-        </PromptHeading>
-        <p className="lede">
-          The fastest way to reach me is email. The form below lands in the same inbox.
+      <div className="page-head page-head--with-aside">
+        <div className="page-head__main">
+          <PromptHeading>
+            cat <span className="accent">~/contact</span>
+          </PromptHeading>
+          <p className="lede">
+            The fastest way to reach me is email. The form below lands in the same inbox.
+          </p>
+        </div>
+        <p className="section__aside">
+          ~/contact
+          <br />
+          <span className="ok">● replies in &lt; 24h</span>
         </p>
       </div>
 
