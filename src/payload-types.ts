@@ -492,7 +492,8 @@ export interface Post {
 export interface Skill {
   id: number;
   label: string;
-  category: 'Backend' | 'Frontend' | 'Database' | 'Infrastructure' | 'AI / ML' | 'Tools';
+  category:
+    'Backend' | 'Frontend' | 'Database' | 'Cloud' | 'AI' | 'Framework' | 'Programming language' | 'Additional skills';
   /**
    * Optional 0-100.
    */

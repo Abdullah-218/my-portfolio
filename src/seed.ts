@@ -155,18 +155,26 @@ const seed = async () => {
 
   // 3. Skills
   const skills = [
-    { label: 'TypeScript', category: 'Backend', level: 92 },
-    { label: 'Node.js', category: 'Backend', level: 90 },
-    { label: 'Express', category: 'Backend', level: 88 },
-    { label: 'PostgreSQL', category: 'Database', level: 85 },
-    { label: 'Prisma', category: 'Database', level: 84 },
-    { label: 'Redis', category: 'Database', level: 70 },
-    { label: 'React', category: 'Frontend', level: 90 },
-    { label: 'Next.js', category: 'Frontend', level: 88 },
-    { label: 'CSS / Design systems', category: 'Frontend', level: 82 },
-    { label: 'Docker', category: 'Infrastructure', level: 78 },
-    { label: 'CI/CD', category: 'Infrastructure', level: 76 },
-    { label: 'Vitest / Playwright', category: 'Tools', level: 80 },
+    { label: 'Express.js', category: 'Backend' },
+    { label: 'Node.js', category: 'Backend' },
+    { label: 'React.js', category: 'Frontend' },
+    { label: 'Next.js', category: 'Frontend' },
+    { label: 'MySQL', category: 'Database' },
+    { label: 'MongoDB', category: 'Database' },
+    { label: 'PostgreSQL', category: 'Database' },
+    { label: 'AWS', category: 'Cloud' },
+    { label: 'Docker', category: 'Cloud' },
+    { label: 'ML', category: 'AI' },
+    { label: 'LLM', category: 'AI' },
+    { label: 'Agentic Workflows', category: 'AI' },
+    { label: 'LangGraph (Agentic AI)', category: 'Framework' },
+    { label: 'MERN Stack', category: 'Framework' },
+    { label: 'Java', category: 'Programming language' },
+    { label: 'Python', category: 'Programming language' },
+    { label: 'Linux', category: 'Additional skills' },
+    { label: 'CI/CD Pipelines', category: 'Additional skills' },
+    { label: 'Postman', category: 'Additional skills' },
+    { label: 'Git & GitHub', category: 'Additional skills' },
   ]
 
   const skillCount = await payload.find({ collection: 'skills', limit: 1, overrideAccess: true })
