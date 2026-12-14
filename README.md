@@ -16,7 +16,7 @@ Every piece of public content is editable from `/admin`. No deploys to change a 
 | Featured project count | Globals → Site settings → Homepage | `featuredCount`, 1 to 12 |
 | Ask-me terminal answers | Everything above | The hero terminal reads the same CMS content, so nothing needs editing twice |
 | Which projects are featured and in what order | Projects → `featuredRank` | Lowest rank first; empty rank hides it from the featured list |
-| Skills | Skills | Grouped by category (Backend, Frontend, Database, Cloud, AI, Framework, Programming language, Additional skills). Consumed by the hero terminal (`ls skills/`) and the assistant knowledge base; not rendered as a homepage section |
+| Skills | Skills | Grouped by category (Backend, Frontend, Database, Cloud, AI, Framework, Programming language, Additional skills). Rendered as the **Skills & tools** block under the project list on `/projects`, and read by the hero terminal (`ls skills/`) and the assistant knowledge base |
 | Timeline ("how I got here") | Timeline | Ordered, hideable |
 | "Currently" cards | Currently | Ordered, hideable |
 | Gallery photos | Gallery | Ordered, hideable |

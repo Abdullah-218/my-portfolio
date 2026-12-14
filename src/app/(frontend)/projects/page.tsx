@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import Breadcrumb from '@/components/Breadcrumb'
 import ProjectsExplorer from '@/components/ProjectsExplorer'
 import PromptHeading from '@/components/PromptHeading'
+import SkillsSection from '@/components/SkillsSection'
 import { getClient } from '@/lib/payload'
 import { sortPinnedFirst } from '@/lib/pinning'
-import type { Project } from '@/payload-types'
+import type { Project, Skill } from '@/payload-types'
 
 export const revalidate = 60
 
@@ -16,13 +17,21 @@ export const metadata: Metadata = {
 
 export default async function ProjectsPage() {
   const payload = await getClient()
-  const projects = await payload.find({
-    collection: 'projects',
-    where: { published: { equals: true } },
-    sort: 'displayOrder',
-    limit: 200,
-    depth: 1,
-  })
+  const [projects, skills] = await Promise.all([
+    payload.find({
+      collection: 'projects',
+      where: { published: { equals: true } },
+      sort: 'displayOrder',
+      limit: 200,
+      depth: 1,
+    }),
+    payload.find({
+      collection: 'skills',
+      sort: 'order',
+      limit: 200,
+      depth: 0,
+    }),
+  ])
 
   const rows = sortPinnedFirst(projects.docs as Project[]).map((project) => ({
     id: project.id,
@@ -55,6 +64,8 @@ export default async function ProjectsPage() {
       ) : (
         <p className="empty">No projects published yet.</p>
       )}
+
+      <SkillsSection skills={skills.docs as Skill[]} />
     </>
   )
 }
