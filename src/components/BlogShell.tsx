@@ -12,10 +12,7 @@ function tagCounts(posts: PostItem[]): [string, number][] {
       counts.set(tag.label, (counts.get(tag.label) ?? 0) + 1)
     }
   }
-  return [
-    ['all', posts.length],
-    ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1]),
-  ]
+  return [['all', posts.length], ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1])]
 }
 
 export default function BlogShell({ posts }: { posts: PostItem[] }) {
@@ -38,7 +35,6 @@ export default function BlogShell({ posts }: { posts: PostItem[] }) {
     })
   }, [posts, activeTag, query])
 
-
   return (
     <>
       <SearchToolbar
@@ -52,14 +48,9 @@ export default function BlogShell({ posts }: { posts: PostItem[] }) {
 
       {filtered.length === 0 ? <p className="empty">{'// no posts match that search.'}</p> : null}
 
-      <div className={activeTag === 'all' ? 'post-cards post-cards--vertical' : 'post-cards'}>
+      <div className="post-cards">
         {filtered.map((post, index) => (
-          <FeaturedPost
-            key={post.id}
-            post={post}
-            index={index}
-            layout={activeTag === 'all' ? 'vertical' : 'horizontal'}
-          />
+          <FeaturedPost key={post.id} post={post} index={index} />
         ))}
       </div>
     </>

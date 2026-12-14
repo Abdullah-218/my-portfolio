@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import Breadcrumb from '@/components/Breadcrumb'
-import ProjectCard from '@/components/ProjectCard'
+import ProjectsExplorer from '@/components/ProjectsExplorer'
 import PromptHeading from '@/components/PromptHeading'
 import { getClient } from '@/lib/payload'
 import type { Project } from '@/payload-types'
@@ -23,6 +23,17 @@ export default async function ProjectsPage() {
     depth: 1,
   })
 
+  const rows = projects.docs.map((project: Project) => ({
+    id: project.id,
+    slug: project.slug,
+    title: project.title,
+    shortDescription: project.shortDescription,
+    role: project.role ?? null,
+    startedAt: project.startedAt ?? null,
+    endedAt: project.endedAt ?? null,
+    tech: (project.tech ?? []).map((item) => item.label),
+  }))
+
   return (
     <>
       <Breadcrumb path="projects" meta={`${projects.totalDocs} entries`} />
@@ -37,12 +48,8 @@ export default async function ProjectsPage() {
         </p>
       </div>
 
-      {projects.docs.length > 0 ? (
-        <div className="grid-3">
-          {projects.docs.map((project: Project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
+      {rows.length > 0 ? (
+        <ProjectsExplorer projects={rows} />
       ) : (
         <p className="empty">No projects published yet.</p>
       )}

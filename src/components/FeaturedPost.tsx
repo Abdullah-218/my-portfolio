@@ -22,16 +22,15 @@ function terminalSlug(title: string): string {
 type Props = {
   post: PostItem
   index?: number
-  layout?: 'horizontal' | 'vertical'
 }
 
-export default function FeaturedPost({ post, index = 0, layout = 'horizontal' }: Props) {
+export default function FeaturedPost({ post, index = 0 }: Props) {
   const tags = post.tags?.map((tag) => tag.label) ?? []
   const label =
     index === 0 ? '▸ FEATURED · LATEST' : `▸ POST · #${String(index + 1).padStart(2, '0')}`
 
   return (
-    <Link href={`/blog/${post.slug}`} className={`featured-post featured-post--${layout}`}>
+    <Link href={`/blog/${post.slug}`} className="featured-post">
       <div className="featured-post__visual">
         <pre className="featured-post__terminal">
           <span>{'$ cat post.md\n─────────────────\n'}</span>
