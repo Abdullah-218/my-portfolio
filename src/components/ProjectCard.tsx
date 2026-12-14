@@ -35,7 +35,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           </div>
 
           <h3>{project.title}</h3>
-          <p className="muted">{project.shortDescription}</p>
+          <p className="project-card__desc">{project.shortDescription}</p>
 
           {project.tech && project.tech.length > 0 ? (
             <ul className="tags" aria-label="Technologies">
