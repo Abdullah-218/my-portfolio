@@ -43,7 +43,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'handle',
               type: 'text',
-              defaultValue: '@abdullah',
+              defaultValue: '@abdullah.dev',
               admin: {
                 description:
                   'Your GitHub handle. Shown next to your name on the About page and as the linked author in every blog post byline.',

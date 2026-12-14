@@ -252,7 +252,7 @@ export default async function AboutPage() {
               target="_blank"
               rel="noreferrer"
             >
-              {settings.handle || '@abdullah'}
+              {settings.handle || '@abdullah.dev'}
             </a>
           </p>
 

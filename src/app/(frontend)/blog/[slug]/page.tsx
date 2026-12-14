@@ -58,7 +58,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const ids = sectionIds(sections.map((section) => section.heading))
   const toc = sections.map((section, index) => ({ id: ids[index], text: section.heading }))
 
-  const handle = settings.handle || '@abdullah'
+  const handle = settings.handle || '@abdullah.dev'
   const initial = (settings.name || 'a').trim().charAt(0).toLowerCase()
   const minutes = postReadingMinutes(post)
 

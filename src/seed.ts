@@ -110,7 +110,7 @@ const seed = async () => {
     slug: 'site-settings',
     data: {
       name: 'Abdullah',
-      handle: '@abdullah',
+      handle: '@abdullah.dev',
       headline: 'Full-stack developer | Backend, frontend, infra',
       tagline:
         'I build production systems end to end: Postgres schemas, Express APIs, and React interfaces that hold up under real traffic. I write about the decisions behind them.',
