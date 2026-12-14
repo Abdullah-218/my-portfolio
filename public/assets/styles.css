@@ -1802,7 +1802,7 @@ main.shell {
   gap: 8px;
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 16px;
   color: var(--bright);
 }
 
@@ -1811,6 +1811,7 @@ main.shell {
 }
 
 .about-handle {
+  font-size: inherit;
   color: var(--accent);
   border-bottom: 1px dashed transparent;
   transition: border-color 0.15s ease;
