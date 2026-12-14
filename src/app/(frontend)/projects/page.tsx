@@ -4,6 +4,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import ProjectsExplorer from '@/components/ProjectsExplorer'
 import PromptHeading from '@/components/PromptHeading'
 import { getClient } from '@/lib/payload'
+import { sortPinnedFirst } from '@/lib/pinning'
 import type { Project } from '@/payload-types'
 
 export const revalidate = 60
@@ -23,7 +24,7 @@ export default async function ProjectsPage() {
     depth: 1,
   })
 
-  const rows = projects.docs.map((project: Project) => ({
+  const rows = sortPinnedFirst(projects.docs as Project[]).map((project) => ({
     id: project.id,
     slug: project.slug,
     title: project.title,
@@ -31,6 +32,7 @@ export default async function ProjectsPage() {
     role: project.role ?? null,
     startedAt: project.startedAt ?? null,
     endedAt: project.endedAt ?? null,
+    pinned: project.pinned ?? false,
     tech: (project.tech ?? []).map((item) => item.label),
   }))
 

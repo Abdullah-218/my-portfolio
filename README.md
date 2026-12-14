@@ -21,8 +21,8 @@ Every piece of public content is editable from `/admin`. No deploys to change a 
 | "Currently" cards | Currently | Ordered, hideable |
 | Gallery photos | Gallery | Ordered, hideable |
 | Section order and visibility | Globals → Page sections | Reorder or disable hero, projects, recommendations, contact, bio, gallery, timeline, now, socials |
-| Projects | Projects | Rich-text case study, tech tags, cover, gallery, live/repo links, publish toggle |
-| Blog posts | Posts | Key topics (heading + rich-text body + optional images), excerpt, #keywords, cover, publish date. Byline handle comes from Site settings → Profile → `handle` |
+| Projects | Projects | Rich-text case study, tech tags, cover, gallery, live/repo links, publish toggle, `pinned` + `pinRank` to pin to the top |
+| Blog posts | Posts | Key topics (heading + rich-text body + optional images), excerpt, #keywords, cover, publish date, `pinned` + `pinRank` to pin to the top. Byline handle comes from Site settings → Profile → `handle` |
 | Recommendations | Recommendations | Pending → Approved → Rejected; public sees approved only |
 | Contact messages | Contact messages | Inbox with new/read/archived status |
 
@@ -46,6 +46,14 @@ A post is built from **Key topics** (`Posts → Content → Key topics`), each o
 - Every filled topic is rendered as `## Heading` with its body and images, and listed in the right-hand **`## ON THIS PAGE`** rail — the same component as project case studies (`src/lib/sections.ts`, `ContentSections`, `PageToc`). It follows the section you are reading and hides below 900px.
 - Reading time is computed from every key-topic body (`postReadingMinutes`).
 - `Posts → Content → Content` is the legacy single rich-text body; it is only shown when a post has no key topics.
+
+### Pin projects and posts to the top
+Both **Projects** and **Posts** have two sidebar controls next to Publish:
+
+- **Pinned** — the item is listed first on `/projects` or `/blog` (and among the homepage's Selected projects when it is also featured). Pinned rows and cards show a green `⚲ PINNED` badge.
+- **Pin Rank** — appears once Pinned is ticked. `1` comes first among the pinned items, then `2`, and so on; leave it empty to keep the item's normal order after any ranked pinned items.
+
+Everything else keeps its usual order (`displayOrder` on `/projects`, newest first on `/blog`). The ordering helper is `sortPinnedFirst` in `src/lib/pinning.ts`.
 
 ### Highlight a word in green
 Rich text supports inline code. Select the word in the editor and press the `</>` button in the inline toolbar — it renders as a green chip on the site (`.prose code`). The same markup is used for `dedupeKey`, `tsvector`, and other technical terms.

@@ -1335,6 +1335,42 @@ main.shell {
   background: var(--surface-2);
 }
 
+/* Pin marker: shown on cards / rows the admin pinned to the top */
+.pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.project-row__pin {
+  margin-right: 8px;
+  transform: translateY(-1px);
+}
+
+.project-card__pin {
+  margin-left: auto;
+}
+
+.featured-post__labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Posts */
 .post-cards {
   display: grid;

@@ -7,7 +7,7 @@ export const Posts: CollectionConfig = {
   slug: 'posts',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'publishedAt', 'published', 'updatedAt'],
+    defaultColumns: ['title', 'pinned', 'publishedAt', 'published', 'updatedAt'],
   },
   access: {
     read: publishedOrAdmin,
@@ -104,6 +104,26 @@ export const Posts: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'pinned',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Pin to the top of /blog. Pinned cards get a pin badge.',
+      },
+    },
+    {
+      name: 'pinRank',
+      type: 'number',
+      min: 1,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Priority among pinned posts: 1 comes first. Leave empty to order it by publish date.',
+        condition: (data) => Boolean(data?.pinned),
+      },
     },
     {
       name: 'publishedAt',

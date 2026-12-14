@@ -8,7 +8,7 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'featuredRank', 'published', 'updatedAt'],
+    defaultColumns: ['title', 'pinned', 'featuredRank', 'published', 'updatedAt'],
     description:
       'The homepage shows the lowest featured ranks first. Raise "Featured count" in Site settings to show more.',
   },
@@ -119,6 +119,27 @@ export const Projects: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'pinned',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Pin to the top of /projects (and of the homepage when it is also featured). Pinned rows get a pin badge.',
+      },
+    },
+    {
+      name: 'pinRank',
+      type: 'number',
+      min: 1,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Priority among pinned projects: 1 comes first. Leave empty to order it by the normal list order.',
+        condition: (data) => Boolean(data?.pinned),
+      },
     },
     {
       name: 'featuredRank',

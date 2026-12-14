@@ -83,3 +83,23 @@ export function TerminalIcon({ size = 16 }: IconProps) {
     </svg>
   )
 }
+
+/** Push-pin marker for projects and posts pinned to the top in the admin. */
+export function PinIcon({ size = 16 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
+      <path d="M12 14v7" />
+    </svg>
+  )
+}

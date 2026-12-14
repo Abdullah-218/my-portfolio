@@ -4,6 +4,7 @@ import BlogShell from '@/components/BlogShell'
 import Breadcrumb from '@/components/Breadcrumb'
 import PromptHeading from '@/components/PromptHeading'
 import { getClient } from '@/lib/payload'
+import { sortPinnedFirst } from '@/lib/pinning'
 import { postReadingMinutes } from '@/lib/reading'
 
 export const revalidate = 60
@@ -24,13 +25,14 @@ export default async function BlogPage() {
   })
 
   // Only send the fields the list needs, not the full rich-text body.
-  const items = posts.docs.map((post) => ({
+  const items = sortPinnedFirst(posts.docs).map((post) => ({
     id: post.id,
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
     publishedAt: post.publishedAt,
     tags: post.tags,
+    pinned: post.pinned ?? false,
     readingMinutes: postReadingMinutes(post),
   }))
 

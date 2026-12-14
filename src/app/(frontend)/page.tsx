@@ -8,6 +8,7 @@ import PromptHeading from '@/components/PromptHeading'
 import RecommendationCard from '@/components/RecommendationCard'
 import { getClient } from '@/lib/payload'
 import type { Project, Recommendation } from '@/payload-types'
+import { sortPinnedFirst } from '@/lib/pinning'
 import { resumeUrlOf } from '@/lib/resume'
 
 export const revalidate = 60
@@ -44,7 +45,7 @@ export default async function HomePage() {
       collection: 'projects',
       where: { published: { equals: true }, featuredRank: { exists: true } },
       sort: 'featuredRank',
-      limit: featuredCount,
+      limit: 100,
       depth: 1,
     }),
     payload.find({
@@ -55,6 +56,9 @@ export default async function HomePage() {
       depth: 2,
     }),
   ])
+
+  // Pinned projects come first, then the rest by featured rank, capped at the configured count.
+  const featuredDocs = sortPinnedFirst(featured.docs as Project[]).slice(0, featuredCount)
 
   const order = (sections.homepage ?? []).filter((item) => item.enabled).map((item) => item.key)
   const keys = order.length > 0 ? order : DEFAULT_ORDER
@@ -114,14 +118,14 @@ export default async function HomePage() {
                 ~/projects/featured
                 <br />
                 <span className="faint">
-                  {featured.docs.length} of {featuredCount} shown
+                  {featuredDocs.length} of {featuredCount} shown
                 </span>
               </p>
             </div>
 
-            {featured.docs.length > 0 ? (
+            {featuredDocs.length > 0 ? (
               <div className="grid-3">
-                {featured.docs.map((project: Project) => (
+                {featuredDocs.map((project: Project) => (
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>

@@ -373,6 +373,14 @@ export interface Project {
       }[]
     | null;
   /**
+   * Pin to the top of /projects (and of the homepage when it is also featured). Pinned rows get a pin badge.
+   */
+  pinned?: boolean | null;
+  /**
+   * Priority among pinned projects: 1 comes first. Leave empty to order it by the normal list order.
+   */
+  pinRank?: number | null;
+  /**
    * 1 = first featured project. Leave empty to hide from the featured list.
    */
   featuredRank?: number | null;
@@ -462,6 +470,14 @@ export interface Post {
    * Tagline printed over the cover image.
    */
   coverCaption?: string | null;
+  /**
+   * Pin to the top of /blog. Pinned cards get a pin badge.
+   */
+  pinned?: boolean | null;
+  /**
+   * Priority among pinned posts: 1 comes first. Leave empty to order it by publish date.
+   */
+  pinRank?: number | null;
   publishedAt?: string | null;
   published?: boolean | null;
   updatedAt: string;
@@ -1045,6 +1061,8 @@ export interface ProjectsSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
+  pinned?: T;
+  pinRank?: T;
   featuredRank?: T;
   published?: T;
   displayOrder?: T;
@@ -1082,6 +1100,8 @@ export interface PostsSelect<T extends boolean = true> {
       };
   coverImage?: T;
   coverCaption?: T;
+  pinned?: T;
+  pinRank?: T;
   publishedAt?: T;
   published?: T;
   updatedAt?: T;

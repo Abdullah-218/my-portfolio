@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
+import PinBadge from './PinBadge'
 import SearchToolbar from './SearchToolbar'
 import { formatMonth, yearOf } from '@/lib/format'
 
@@ -14,6 +15,7 @@ export type ProjectRow = {
   role?: string | null
   startedAt?: string | null
   endedAt?: string | null
+  pinned?: boolean
   tech: string[]
 }
 
@@ -58,7 +60,10 @@ export default function ProjectsExplorer({ projects }: { projects: ProjectRow[] 
               </span>
               <span className="project-row__year">{yearOf(project.startedAt)}</span>
               <div className="project-row__main">
-                <h3 className="project-row__title">{project.title}</h3>
+                <h3 className="project-row__title">
+                  {project.pinned ? <PinBadge className="project-row__pin" /> : null}
+                  {project.title}
+                </h3>
                 <p className="project-row__desc">{project.shortDescription}</p>
               </div>
               <div className="project-row__meta">

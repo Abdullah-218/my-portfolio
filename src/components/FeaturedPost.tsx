@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import PinBadge from '@/components/PinBadge'
 import { formatDate } from '@/lib/format'
 
 export type PostItem = {
@@ -9,6 +10,7 @@ export type PostItem = {
   excerpt: string
   publishedAt?: string | null
   tags?: { id?: string | null; label: string }[] | null
+  pinned?: boolean | null
   readingMinutes: number
 }
 
@@ -46,7 +48,10 @@ export default function FeaturedPost({ post, index = 0 }: Props) {
       </div>
 
       <div className="featured-post__body">
-        <span className="featured-post__label">{label}</span>
+        <div className="featured-post__labels">
+          <span className="featured-post__label">{label}</span>
+          {post.pinned ? <PinBadge /> : null}
+        </div>
         <h2>{post.title}</h2>
         <p>{post.excerpt}</p>
 
