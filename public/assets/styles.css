@@ -2114,20 +2114,115 @@ main.shell {
 }
 
 /* ============================================================
+   Blog post header: keywords, title, byline
+   ============================================================ */
+.post-head {
+  padding-bottom: 28px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.post-tags li {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--dim);
+}
+
+.post-tags li:first-child {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.post-head__title {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(32px, 4.8vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+
+.post-head__excerpt {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text);
+  max-width: 68ch;
+  margin-bottom: 22px;
+}
+
+.post-head__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.post-head__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+.post-head__author {
+  color: var(--bright);
+  transition: color 0.18s ease;
+}
+
+.post-head__author:hover {
+  color: var(--accent);
+}
+
+.post-head__sep {
+  color: var(--faint);
+}
+
+.post-head__date {
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
    Project detail: two columns with sticky "on this page"
    ============================================================ */
-.project-layout {
+.detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
-.project-layout--with-toc {
+.detail-layout--with-toc {
   grid-template-columns: minmax(0, 1fr) 220px;
   gap: 48px;
 }
 
-.project-main {
+.detail-main {
   min-width: 0;
 }
 
@@ -2180,17 +2275,17 @@ main.shell {
   margin-top: 22px;
 }
 
-.project-sections {
+.content-sections {
   display: flex;
   flex-direction: column;
   gap: 44px;
 }
 
-.project-section {
+.content-section {
   scroll-margin-top: 96px;
 }
 
-.project-section__heading {
+.content-section__heading {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -2202,18 +2297,18 @@ main.shell {
   scroll-margin-top: 96px;
 }
 
-.project-section__mark {
+.content-section__mark {
   color: var(--accent);
   font-weight: 500;
 }
 
-.project-section__media {
+.content-section__media {
   display: grid;
   gap: 16px;
   margin-top: 22px;
 }
 
-.project-section__media img {
+.content-section__media img {
   display: block;
   width: 100%;
   height: auto;
@@ -2222,8 +2317,8 @@ main.shell {
 /* Fixed media frames for project and blog bodies: any upload — screenshot,
    portrait, wide shot — fills the same box without distorting the layout.
    The About portrait is deliberately excluded. */
-.project-section__media img,
-.project-sections .prose img,
+.content-section__media img,
+.content-sections .prose img,
 .project-body .prose img,
 .post-body .prose img {
   aspect-ratio: 16 / 10;
@@ -2293,7 +2388,7 @@ main.shell {
 }
 
 @media (max-width: 900px) {
-  .project-layout--with-toc {
+  .detail-layout--with-toc {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }

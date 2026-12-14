@@ -393,7 +393,47 @@ export interface Post {
   title: string;
   slug: string;
   excerpt: string;
-  content: {
+  /**
+   * The body of the post, one block per key topic. Each heading becomes sticky "On this page" navigation — add as many topics as you need, give each its content, and attach images to any topic.
+   */
+  sections?:
+    | {
+        /**
+         * Rendered with a leading "##" and used as the anchor.
+         */
+        heading: string;
+        body?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Images shown under the topic copy.
+         */
+        images?:
+          | {
+              image: number | Media;
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Legacy free-form body. Only shown when "Key topics" is empty.
+   */
+  content?: {
     root: {
       type: string;
       children: {
@@ -407,7 +447,10 @@ export interface Post {
       version: number;
     };
     [k: string]: unknown;
-  };
+  } | null;
+  /**
+   * Keywords printed as #chips above the post title. The first keyword is highlighted.
+   */
   tags?:
     | {
         label: string;
@@ -1016,6 +1059,20 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   excerpt?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        images?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   content?: T;
   tags?:
     | T
@@ -1252,7 +1309,7 @@ export interface SiteSetting {
    */
   tagline: string;
   /**
-   * Shown next to your name on the About page and links to GitHub.
+   * Your GitHub handle. Shown next to your name on the About page and as the linked author in every blog post byline.
    */
   handle?: string | null;
   /**

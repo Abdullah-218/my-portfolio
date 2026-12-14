@@ -22,7 +22,7 @@ Every piece of public content is editable from `/admin`. No deploys to change a 
 | Gallery photos | Gallery | Ordered, hideable |
 | Section order and visibility | Globals → Page sections | Reorder or disable hero, projects, recommendations, contact, bio, gallery, timeline, now, socials |
 | Projects | Projects | Rich-text case study, tech tags, cover, gallery, live/repo links, publish toggle |
-| Blog posts | Posts | Rich-text body, excerpt, tags, cover, publish date |
+| Blog posts | Posts | Key topics (heading + rich-text body + optional images), excerpt, #keywords, cover, publish date. Byline handle comes from Site settings → Profile → `handle` |
 | Recommendations | Recommendations | Pending → Approved → Rejected; public sees approved only |
 | Contact messages | Contact messages | Inbox with new/read/archived status |
 
@@ -37,6 +37,15 @@ Every project is created with the same six sections, so a new case study is just
 - Each section has a rich-text body **and an optional image list** (upload + caption), so screenshots can sit under any section, not only at the end.
 - The detail page renders each heading as `## Heading`, and the right-hand **`## ON THIS PAGE`** rail is generated from the section headings you actually filled. It highlights the section you are reading and hides below 900px.
 - `Projects → Started at` / `Ended at` produce the `Role · Sep 2025 – Apr 2026` meta line (empty end date reads as `ongoing`).
+
+### Blog posts: key topics + sticky "on this page"
+A post is built from **Key topics** (`Posts → Content → Key topics`), each one a heading, a rich-text body, and an optional image list (upload + caption):
+
+- Add as many key topics as the post needs, drag to reorder, leave a topic empty and it is hidden. There is no fixed template.
+- The header prints **keywords** as `#chips` above the title (the first keyword is highlighted in green), then the title, excerpt, and the byline: avatar initial, the **`@handle`** from Site settings → Profile (links to Site settings → Contact → GitHub URL), the publish date (`OCT 02, 2026`), and reading time.
+- Every filled topic is rendered as `## Heading` with its body and images, and listed in the right-hand **`## ON THIS PAGE`** rail — the same component as project case studies (`src/lib/sections.ts`, `ContentSections`, `PageToc`). It follows the section you are reading and hides below 900px.
+- Reading time is computed from every key-topic body (`postReadingMinutes`).
+- `Posts → Content → Content` is the legacy single rich-text body; it is only shown when a post has no key topics.
 
 ### Highlight a word in green
 Rich text supports inline code. Select the word in the editor and press the `</>` button in the inline toolbar — it renders as a green chip on the site (`.prose code`). The same markup is used for `dedupeKey`, `tsvector`, and other technical terms.

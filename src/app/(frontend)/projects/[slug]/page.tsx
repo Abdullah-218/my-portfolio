@@ -3,14 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import ProjectSections from '@/components/ProjectSections'
-import ProjectToc from '@/components/ProjectToc'
+import ContentSections from '@/components/ContentSections'
+import PageToc from '@/components/PageToc'
 import RichTextContent from '@/components/RichText'
 import { formatMonth } from '@/lib/format'
 import { mediaAlt, mediaHeight, mediaUrl, mediaWidth } from '@/lib/media'
 import { mediaTagline } from '@/lib/media-label'
 import { getClient } from '@/lib/payload'
-import { filledSections, sectionIds } from '@/lib/project-sections'
+import { filledSections, sectionIds } from '@/lib/sections'
 import type { Project } from '@/payload-types'
 
 export const revalidate = 60
@@ -61,10 +61,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         ← cd ../projects
       </Link>
 
-      <div
-        className={toc.length > 0 ? 'project-layout project-layout--with-toc' : 'project-layout'}
-      >
-        <div className="project-main">
+      <div className={toc.length > 0 ? 'detail-layout detail-layout--with-toc' : 'detail-layout'}>
+        <div className="detail-main">
           <header className="project-head">
             <h1 className="project-head__title">{project.title}</h1>
             <p className="project-head__lede">{project.shortDescription}</p>
@@ -120,7 +118,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           ) : null}
 
           {sections.length > 0 ? (
-            <ProjectSections sections={sections} ids={ids} />
+            <ContentSections sections={sections} ids={ids} />
           ) : (
             <div className="project-body">
               <RichTextContent data={project.description} />
@@ -133,7 +131,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 <div>
                   <p className="eyebrow">screens</p>
                   <h2 className="section__title">
-                    <span className="project-section__mark" aria-hidden="true">
+                    <span className="content-section__mark" aria-hidden="true">
                       ##
                     </span>{' '}
                     Gallery
@@ -163,7 +161,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           ) : null}
         </div>
 
-        <ProjectToc items={toc} />
+        <PageToc items={toc} />
       </div>
     </>
   )

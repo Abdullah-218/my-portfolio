@@ -4,7 +4,7 @@ import BlogShell from '@/components/BlogShell'
 import Breadcrumb from '@/components/Breadcrumb'
 import PromptHeading from '@/components/PromptHeading'
 import { getClient } from '@/lib/payload'
-import { readingMinutes } from '@/lib/reading'
+import { postReadingMinutes } from '@/lib/reading'
 
 export const revalidate = 60
 
@@ -31,7 +31,7 @@ export default async function BlogPage() {
     excerpt: post.excerpt,
     publishedAt: post.publishedAt,
     tags: post.tags,
-    readingMinutes: readingMinutes(post.content),
+    readingMinutes: postReadingMinutes(post),
   }))
 
   return (

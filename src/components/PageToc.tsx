@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
-import type { TocItem } from '@/lib/project-sections'
+import type { TocItem } from '@/lib/sections'
 
-export default function ProjectToc({ items }: { items: TocItem[] }) {
+export default function PageToc({ items }: { items: TocItem[] }) {
   const initial = items[0]?.id ?? ''
   const [active, setActive] = useState(initial)
 

@@ -110,7 +110,7 @@ const seed = async () => {
     slug: 'site-settings',
     data: {
       name: 'Abdullah',
-      handle: '@abdullah.dev',
+      handle: '@abdullah',
       headline: 'Full-stack developer | Backend, frontend, infra',
       tagline:
         'I build production systems end to end: Postgres schemas, Express APIs, and React interfaces that hold up under real traffic. I write about the decisions behind them.',
@@ -528,11 +528,26 @@ const seed = async () => {
         'Why a singleton settings row plus small, ordered content tables beats one giant page document.',
       publishedAt: '2026-11-20T10:00:00.000Z',
       tags: ['Architecture', 'Postgres'].map((label) => ({ label })),
-      content: richText([
-        'The first version of a portfolio is usually hardcoded. The second version usually overcorrects into a generic page builder.',
-        'The middle ground is a singleton for "about me" content and small tables for anything repeatable: skills, timeline entries, now items, gallery shots. Each row is validated, orderable, and independently hideable.',
-        'This keeps the admin honest. You cannot accidentally delete a schema, and you can still reorder the homepage without a deploy.',
-      ]),
+      sections: [
+        {
+          heading: 'The hardcoded start',
+          body: richText([
+            'The first version of a portfolio is usually hardcoded. The second version usually overcorrects into a generic page builder.',
+          ]),
+        },
+        {
+          heading: 'The middle ground',
+          body: richText([
+            'The middle ground is a singleton for "about me" content and small tables for anything repeatable: skills, timeline entries, now items, gallery shots. Each row is validated, orderable, and independently hideable.',
+          ]),
+        },
+        {
+          heading: 'Keeping the admin honest',
+          body: richText([
+            'This keeps the admin honest. You cannot accidentally delete a schema, and you can still reorder the homepage without a deploy.',
+          ]),
+        },
+      ],
     },
     {
       title: 'Idempotency is a product feature',
@@ -541,11 +556,26 @@ const seed = async () => {
         'Retries are inevitable. Designing for them changes your API, your schema, and your on-call life.',
       publishedAt: '2026-10-02T10:00:00.000Z',
       tags: ['Backend', 'Postgres'].map((label) => ({ label })),
-      content: richText([
-        'Users double-click. Networks drop responses. Queue workers retry. If your write endpoint is not idempotent, all three become bugs.',
-        'An idempotency key plus a unique constraint turns retries into no-ops. The cost is one extra table and a decision about replay windows.',
-        'The payoff is that you stop debugging duplicates and start trusting your pipeline.',
-      ]),
+      sections: [
+        {
+          heading: 'Where retries come from',
+          body: richText([
+            'Users double-click. Networks drop responses. Queue workers retry. If your write endpoint is not idempotent, all three become bugs.',
+          ]),
+        },
+        {
+          heading: 'The key and the constraint',
+          body: richText([
+            'An idempotency key plus a unique constraint turns retries into no-ops. The cost is one extra table and a decision about replay windows.',
+          ]),
+        },
+        {
+          heading: 'The payoff',
+          body: richText([
+            'The payoff is that you stop debugging duplicates and start trusting your pipeline.',
+          ]),
+        },
+      ],
     },
   ]
 

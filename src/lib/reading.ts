@@ -18,9 +18,17 @@ function collectText(node: unknown, out: string[]): void {
   }
 }
 
-export function readingMinutes(content: unknown): number {
+export function readingMinutes(...contents: unknown[]): number {
   const parts: string[] = []
-  collectText(content, parts)
+  for (const content of contents) collectText(content, parts)
   const words = parts.join(' ').trim().split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / 200))
+}
+
+/** Reading time for a blog post: key-topic bodies plus any legacy body. */
+export function postReadingMinutes(post: {
+  content?: unknown
+  sections?: readonly { body?: unknown }[] | null
+}): number {
+  return readingMinutes(post.content, ...(post.sections ?? []).map((section) => section.body))
 }

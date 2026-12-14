@@ -7,14 +7,14 @@ export const DEFAULT_SECTIONS = [
   'Results & Impact',
 ] as const
 
-import type { Project } from '@/payload-types'
-
 export type TocItem = { id: string; text: string }
 
-type Sections = NonNullable<Project['sections']>
+type SectionLike = { body?: unknown; images?: readonly unknown[] | null }
 
 /** Sections with content or images; empty template headings stay hidden. */
-export function filledSections(sections: Project['sections']): Sections {
+export function filledSections<T extends SectionLike>(
+  sections: readonly T[] | null | undefined,
+): T[] {
   return (sections ?? []).filter(
     (section) => Boolean(section.body) || (section.images?.length ?? 0) > 0,
   )

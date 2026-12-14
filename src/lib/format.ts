@@ -7,6 +7,14 @@ export function formatDate(input?: string | null): string {
   })
 }
 
+/** Uppercase, zero-padded stamp for blog bylines: "OCT 02, 2026". */
+export function formatBylineDate(input?: string | null): string {
+  if (!input) return ''
+  return new Date(input)
+    .toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+    .toUpperCase()
+}
+
 export function formatMonth(input?: string | null): string {
   if (!input) return ''
   return new Date(input).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })

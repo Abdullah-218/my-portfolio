@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin, publishedOrAdmin } from '../access'
 import { revalidateContent } from '../hooks/revalidate'
-import { DEFAULT_SECTIONS } from '../lib/project-sections'
+import { DEFAULT_SECTIONS } from '../lib/sections'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
