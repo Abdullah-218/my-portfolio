@@ -1,4 +1,4 @@
-# abdullah-portfolio
+# my-portfolio
 
 A content-managed portfolio built with **Next.js 16 (App Router)**, **Payload CMS 3**, and **PostgreSQL**.
 
