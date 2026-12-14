@@ -244,7 +244,7 @@ export default async function AboutPage() {
           <PromptHeading caret={false}>whoami</PromptHeading>
 
           <p className="about-id">
-            <span>{settings.name}</span>
+            <span className="about-id__name">{settings.name}</span>
             <span className="about-id__dot">·</span>
             <a
               className="about-handle"

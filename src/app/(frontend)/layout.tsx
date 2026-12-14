@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         {/* eslint-disable-next-line @next/next/no-css-tags */}
-        <link rel="stylesheet" href="/assets/styles.css?v=74" />
+        <link rel="stylesheet" href="/assets/styles.css?v=75" />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
