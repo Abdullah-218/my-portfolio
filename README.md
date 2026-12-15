@@ -50,7 +50,7 @@ A post is built from **Key topics** (`Posts → Content → Key topics`), each o
 ### Pin projects and posts to the top
 Both **Projects** and **Posts** have two sidebar controls next to Publish:
 
-- **Pinned** — the item is listed first on `/projects` or `/blog` (and among the homepage's Selected projects when it is also featured). Pinned rows and cards show a green `⚲ PINNED` badge.
+- **Pinned** — the item is listed first on `/projects` or `/blog`. Pinned project rows and blog cards show a green `⚲ PINNED` badge. The homepage's Selected projects ignore pins and follow `featuredRank` only, so their cards never carry the badge.
 - **Pin Rank** — appears once Pinned is ticked. `1` comes first among the pinned items, then `2`, and so on; leave it empty to keep the item's normal order after any ranked pinned items.
 
 Everything else keeps its usual order (`displayOrder` on `/projects`, newest first on `/blog`). The ordering helper is `sortPinnedFirst` in `src/lib/pinning.ts`.
@@ -70,20 +70,23 @@ Uploads live in one `Media` collection with `crop` and `focalPoint` enabled. In 
 | `card` | 16:10 | project cards |
 | `wide` | 16:9 | post covers, detail headers |
 | `portrait` | 3:4 | About portrait (frame ratio set by Site settings → Portrait size) |
-| `gallery` | 4:3 | galleries |
+| `gallery` | 4:3 | About "A few moments" gallery |
 
 The frontend picks the right size per slot and uses the stored focal point as `object-position`.
 
-Project and blog media use **fixed frames** — any upload, from a wide screenshot to a portrait photo, lands in the same box and is cropped to fill it (`aspect-ratio` + `object-fit: cover`), so the layout never jumps between images:
+**Covers are framed; content images are not.** Covers live in a fixed box and are cropped to fill it (`aspect-ratio` + `object-fit: cover`), while images inside a project case study or blog post are shown whole at their own aspect ratio:
 
-| Slot | Frame |
+| Slot | Treatment |
 | --- | --- |
-| Project / post detail cover | 16:9 |
-| Project section images and in-body images | 16:10 |
-| Project gallery | 4:3 |
-| Project cards | 16:10 |
+| Project / post detail cover | 16:9 frame (cropped) |
+| Project cards, blog card visual | 16:10 / 16:9 frame (cropped) |
+| About portrait | `portraitSize` ratio with focal point |
+| Project section images ("Images" under a section) | **original upload, natural ratio — never cropped** |
+| Blog key-topic images | **original upload, natural ratio — never cropped** |
+| Images pasted into rich-text bodies | **natural ratio — never cropped** |
+| Project gallery | natural ratio tiles |
 
-The About portrait is intentionally excluded — it keeps its own `portraitSize` ratio and focal point.
+Section, key-topic and gallery images therefore use the original file at full width. Upload architecture diagrams, flowcharts, tall screenshots or photos in any ratio and they appear complete; no crop preset or focal point is applied to them.
 
 **Image taglines.** Every image field carries a tagline that is printed over the bottom-left corner as a `~/me/…`-style chip: `Gallery shot → Tagline`, `Project → Section images → Tagline`, `Project → Gallery → Tagline`, and `Project/Blog → Cover tagline`. Leave it empty and the site derives `~/me/<file name>` (or just `~/me` when the file name is not readable), so a label always appears.
 

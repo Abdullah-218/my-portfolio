@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import PinBadge from '@/components/PinBadge'
 import type { Project } from '@/payload-types'
 import { formatMonth } from '@/lib/format'
 import { mediaAlt, mediaHeight, mediaObjectPosition, mediaUrl, mediaWidth } from '@/lib/media'
@@ -31,7 +30,6 @@ export default function ProjectCard({ project }: { project: Project }) {
             {project.featuredRank ? <span className="rank">[{project.featuredRank}]</span> : null}
             <span>{formatMonth(project.startedAt)}</span>
             {project.role ? <span>· {project.role}</span> : null}
-            {project.pinned ? <PinBadge className="project-card__pin" /> : null}
           </div>
 
           <h3>{project.title}</h3>

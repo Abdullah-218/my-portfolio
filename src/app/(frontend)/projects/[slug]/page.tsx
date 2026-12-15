@@ -140,15 +140,16 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               </div>
               <div className="gallery">
                 {project.gallery.map((entry) => {
-                  const url = mediaUrl(entry.image, 'gallery')
+                  const url = mediaUrl(entry.image)
                   if (!url) return null
                   return (
                     <div className="gallery__item" key={entry.id}>
                       <Image
                         src={url}
                         alt={mediaAlt(entry.image, project.title)}
-                        width={mediaWidth(entry.image, 'gallery') ?? 1200}
-                        height={mediaHeight(entry.image, 'gallery') ?? 900}
+                        width={mediaWidth(entry.image) ?? 1200}
+                        height={mediaHeight(entry.image) ?? 900}
+                        sizes="(max-width: 640px) 100vw, (max-width: 940px) 50vw, 33vw"
                       />
                       <span className="media-tag" aria-hidden="true">
                         {mediaTagline(entry.caption, entry.image)}

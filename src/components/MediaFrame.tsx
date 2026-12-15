@@ -12,16 +12,21 @@ type Props = {
   className?: string
 }
 
-/** Image with its tagline printed over the bottom-left corner. */
+/**
+ * Image with its tagline printed over the bottom-left corner.
+ *
+ * Uses the original upload rather than a pre-cropped derivative and keeps the
+ * image's own aspect ratio, so diagrams and screenshots are never cut off.
+ */
 export default function MediaFrame({
   media,
   caption,
   alt,
-  sizes = '(max-width: 900px) 100vw, 760px',
+  sizes = '(max-width: 900px) 100vw, 880px',
   priority = false,
   className,
 }: Props) {
-  const url = mediaUrl(media, 'wide')
+  const url = mediaUrl(media)
   if (!url) return null
 
   return (
@@ -29,8 +34,8 @@ export default function MediaFrame({
       <Image
         src={url}
         alt={alt ?? mediaAlt(media, caption ?? '')}
-        width={mediaWidth(media, 'wide') ?? 1280}
-        height={mediaHeight(media, 'wide') ?? 720}
+        width={mediaWidth(media) ?? 1280}
+        height={mediaHeight(media) ?? 720}
         sizes={sizes}
         priority={priority}
       />

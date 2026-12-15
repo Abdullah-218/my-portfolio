@@ -373,7 +373,7 @@ export interface Project {
       }[]
     | null;
   /**
-   * Pin to the top of /projects (and of the homepage when it is also featured). Pinned rows get a pin badge.
+   * Pin to the top of /projects list. Pinned rows get a pin badge. The homepage selection ignores pins and follows Featured Rank.
    */
   pinned?: boolean | null;
   /**

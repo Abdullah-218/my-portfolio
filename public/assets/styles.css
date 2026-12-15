@@ -1453,10 +1453,6 @@ main.shell {
   transform: translateY(-1px);
 }
 
-.project-card__pin {
-  margin-left: auto;
-}
-
 .featured-post__labels {
   display: flex;
   flex-wrap: wrap;
@@ -1979,22 +1975,23 @@ main.shell {
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 14px;
 }
 
 .gallery__item {
   position: relative;
-  aspect-ratio: 4 / 3;
   margin: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .gallery__item img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   transition: transform 0.35s ease;
 }
 
@@ -2558,15 +2555,16 @@ main.shell {
   height: auto;
 }
 
-/* Fixed media frames for project and blog bodies: any upload — screenshot,
-   portrait, wide shot — fills the same box without distorting the layout.
-   The About portrait is deliberately excluded. */
+/* Project and blog body images keep their own aspect ratio, so architecture
+   diagrams, flowcharts and tall screenshots are shown whole instead of being
+   cropped to a frame. Only the card covers, detail covers and the About
+   portrait are framed. */
 .content-section__media img,
 .content-sections .prose img,
 .project-body .prose img,
 .post-body .prose img {
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center;
 }
 
