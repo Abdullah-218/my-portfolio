@@ -116,12 +116,15 @@ production domain, otherwise recommendation verification breaks in production.
 
 ## 6. Build command
 
-Payload must apply migrations before the app is built. In **Settings → Build &
-Development Settings**, set the Build Command to:
+`vercel.json` sets the Build Command to run migrations before the build:
 
 ```
-npx payload migrate && npm run build
+if [ "$VERCEL_ENV" = "production" ]; then npx payload migrate; fi && npm run build
 ```
+
+Migrations only run on production deploys, so preview builds never touch the
+schema. `npx payload migrate` is a no-op when the migration is already recorded,
+which makes it safe to run on every production build.
 
 ## 7. Cutover
 
