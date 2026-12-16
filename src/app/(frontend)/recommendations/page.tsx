@@ -11,13 +11,17 @@ import type { Recommendation } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
 
+const PAGE_DESCRIPTION =
+  "Real people, real experiences, and perspectives from those I've worked, learned, and built alongside. Because there's more to a developer than what shows up in a GitHub contribution graph."
+
 export const metadata: Metadata = {
   title: 'Recommendations',
-  description: 'Verified recommendations from people I have worked with.',
+  description: PAGE_DESCRIPTION,
 }
 
 const OAUTH_ERRORS: Record<string, string> = {
-  oauth_not_configured: 'That sign-in provider is not configured yet. Add its client ID and secret to .env.',
+  oauth_not_configured:
+    'That sign-in provider is not configured yet. Add its client ID and secret to .env.',
   oauth_state: 'The sign-in session expired. Please try again.',
   oauth_token: 'The provider rejected the sign-in. Please try again.',
   oauth_profile: 'Could not read your profile from the provider. Please try again.',
@@ -50,10 +54,7 @@ export default async function RecommendationsPage({
         <PromptHeading>
           cat <span className="accent">~/references</span>
         </PromptHeading>
-        <p className="lede">
-          Real people, real words. Everyone here verified their identity and was reviewed before
-          publishing.
-        </p>
+        <p className="lede">{PAGE_DESCRIPTION}</p>
       </div>
 
       <section className="section">

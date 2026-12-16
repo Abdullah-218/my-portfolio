@@ -1,5 +1,60 @@
 type IconProps = { size?: number }
 
+export type TimelineIconName = 'brain-circuit' | 'brain' | 'database' | 'code' | 'sprout'
+
+export function TimelineIcon({ name, size = 24 }: IconProps & { name: TimelineIconName }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true as const,
+  }
+
+  switch (name) {
+    case 'brain-circuit':
+      return (
+        <svg {...common}>
+          <path d="M12 4.5a3 3 0 0 0-5.8 1.1 3.4 3.4 0 0 0-.5 6.5 3.1 3.1 0 0 0 3.1 5.2 3 3 0 0 0 3.2 2.2V4.5Z" />
+          <path d="M12 8h4l2-2h2M12 12h5m-5 4h3l2 2h2" />
+          <circle cx="20" cy="6" r="1" />
+          <circle cx="20" cy="12" r="1" />
+          <circle cx="20" cy="18" r="1" />
+        </svg>
+      )
+    case 'brain':
+      return (
+        <svg {...common}>
+          <path d="M12 4.5a3 3 0 0 0-5.8 1.1 3.4 3.4 0 0 0-.5 6.5 3.1 3.1 0 0 0 3.1 5.2 3 3 0 0 0 3.2 2.2V4.5Z" />
+          <path d="M12 4.5a3 3 0 0 1 5.8 1.1 3.4 3.4 0 0 1 .5 6.5 3.1 3.1 0 0 1-3.1 5.2 3 3 0 0 1-3.2 2.2M8 8h1m-2 5h2m4-3h2m-3 5h2" />
+        </svg>
+      )
+    case 'database':
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="5" rx="8" ry="3" />
+          <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </svg>
+      )
+    case 'code':
+      return (
+        <svg {...common}>
+          <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14" />
+        </svg>
+      )
+    case 'sprout':
+      return (
+        <svg {...common}>
+          <path d="M12 21v-9m0 4c0-4-3-7-8-7 0 5 3 8 8 8m0-7c0-4 3-7 8-7 0 5-3 8-8 8m-7 3h14" />
+        </svg>
+      )
+  }
+}
+
 export function GithubIcon({ size = 16 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

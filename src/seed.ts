@@ -113,7 +113,11 @@ const seed = async () => {
       handle: '@abdullah.dev',
       headline: 'Full-stack developer | Backend, frontend, infra',
       tagline:
-        'I build production systems end to end: Postgres schemas, Express APIs, and React interfaces that hold up under real traffic. I write about the decisions behind them.',
+        'I build backend systems, full-stack applications, and AI-powered solutions that turn complex ideas into practical products. From designing APIs to orchestrating AI agents, I enjoy figuring out how all the pieces fit together. Occasionally, the bugs have other plans.\n\nAlways building, always learning, and occasionally asking why it worked before I touched it.\nStill debugging life, but my code is getting better.',
+      taglineHighlights: [
+        { phrase: 'why it worked before I touched it.' },
+        { phrase: 'Still debugging life, but my code is getting better.' },
+      ],
       availabilityOpen: true,
       availabilityLabel: 'open to roles & freelance',
       location: 'Remote',
@@ -191,24 +195,74 @@ const seed = async () => {
   // 4. Timeline
   const timeline = [
     {
+      year: 2026,
+      theme: 'AI & Cloud',
+      icon: 'brain-circuit',
+      title: 'Beyond chatbots — into Agentic AI',
+      body: 'Stepped into the world of AI agents, multi-agent systems, LangChain, LangGraph, and RAG. Started building intelligent applications where AI does more than generate responses — it reasons, uses tools, and executes structured workflows.',
+    },
+    {
+      year: 2026,
+      theme: 'AI & Cloud',
+      icon: 'brain-circuit',
+      title: 'From localhost to the cloud',
+      body: 'Explored cloud infrastructure, Docker, AWS, and application deployment. Deployed multiple applications and started diving deeper into system design, scalable architectures, and advanced agentic workflows. Turns out, “it works on my machine” isn’t a deployment strategy.',
+    },
+    {
+      year: 2025,
+      theme: 'Intelligence & Fundamentals',
+      icon: 'brain',
+      title: 'Making software a little more intelligent',
+      body: 'Explored Artificial Intelligence and Machine Learning through my Honors specialization. Started building AI-powered applications, experimenting with predictive models, and understanding how intelligence can be integrated into real-world software.',
+    },
+    {
+      year: 2025,
+      theme: 'Intelligence & Fundamentals',
+      icon: 'brain',
+      title: 'Strengthening the fundamentals',
+      body: 'Started taking Data Structures and Algorithms more seriously, solving problems on LeetCode and HackerRank. Focused on improving my problem-solving skills, algorithmic thinking, and Java programming. Some problems took minutes; others became personal challenges.',
+    },
+    {
       year: 2024,
-      title: 'Full-stack, end to end',
-      body: 'Moved back across the whole stack, owning schema, API, UI, and deploys for product teams.',
+      theme: 'Full-Stack & Backend',
+      icon: 'database',
+      title: 'Connecting the dots across the web',
+      body: 'Moved beyond standalone programs into web development. Explored frontend and backend frameworks, REST APIs, and the MERN stack, building applications that brought different technologies together into complete systems.',
+    },
+    {
+      year: 2024,
+      theme: 'Full-Stack & Backend',
+      icon: 'database',
+      title: 'Discovering the world behind the interface',
+      body: 'Learned SQL, MySQL, and MongoDB, exploring how applications store, retrieve, and manage data. This was when backend engineering started becoming more than just another technology to learn — it became something I genuinely enjoyed.',
+    },
+    {
+      year: 2023,
+      theme: 'Programming & Projects',
+      icon: 'code',
+      title: 'Hello, World!',
+      body: 'Started my B.Tech in Computer Science and Engineering and wrote my first meaningful lines of code in Python and C++. Coming from a biology background, programming felt like learning an entirely new language — quite literally.',
+    },
+    {
+      year: 2023,
+      theme: 'Programming & Projects',
+      icon: 'code',
+      title: 'From learning to building',
+      body: 'Moved beyond classroom exercises and started experimenting with small programming projects. Discovered the satisfaction of turning an idea into working software, along with the mysterious ability of a missing semicolon to consume an entire afternoon.',
     },
     {
       year: 2022,
-      title: 'Backend depth',
-      body: 'Built APIs and data pipelines in Node and Postgres, learned to design for failure and observability.',
+      theme: 'Where it all began',
+      icon: 'sprout',
+      title: 'A completely different world',
+      body: 'I was a biology student in school with virtually no knowledge of programming or computer science. My academic world revolved around cells, organisms, and biological systems rather than algorithms, databases, and software.',
     },
     {
-      year: 2020,
-      title: 'Frontend at scale',
-      body: 'Shipped React interfaces used daily by operations teams, with a focus on accessibility and performance.',
-    },
-    {
-      year: 2018,
-      title: 'First production code',
-      body: 'Started building internal tools and never stopped. Learned that shipping beats perfect.',
+      year: 2022,
+      theme: 'Where it all began',
+      icon: 'sprout',
+      title: 'Before the first line of code',
+      body: 'Computer science wasn’t part of my academic journey yet. Little did I know that I would eventually trade biological systems for software systems — and spend considerably more time debugging than dissecting.',
     },
   ]
 
@@ -428,22 +482,39 @@ const seed = async () => {
       collection: 'work-experience',
       rows: [
         {
-          role: 'Freelance full-stack developer',
-          organization: 'Self-employed',
-          period: '2024 – present',
+          role: 'AI/ML Virtual Intern',
+          organization: 'Google for Developers × EduSkills',
+          period: '2025',
           location: 'Remote',
           summary: richText([
-            'Build and maintain production web applications end to end: Postgres schemas, Express and Next.js APIs, React interfaces, and CI/CD.',
-            'Recent work: an internal operations console handling 40k orders a year, and a double-entry ledger service with idempotent transfers.',
+            'Gained hands-on experience in Artificial Intelligence and Machine Learning through practical exercises, data preprocessing, model development, and evaluation. Strengthened my understanding of ML workflows and their applications in real-world software systems.',
           ]),
         },
         {
-          role: 'Backend engineer',
-          organization: 'Product team (contract)',
-          period: '2022 – 2024',
+          role: 'AI & Sustainability Intern',
+          organization: '1M1B Foundation — IBM SkillsBuild',
+          period: 'Mar 2025',
           location: 'Remote',
           summary: richText([
-            'Owned API and data-layer work in TypeScript and Postgres, including migration planning and observability.',
+            'Explored the application of Artificial Intelligence to sustainability challenges through problem-solving, technical learning, and innovation-driven activities. Developed an understanding of how emerging technologies can contribute to meaningful social and environmental impact.',
+          ]),
+        },
+        {
+          role: 'Backend & Full-Stack Developer',
+          organization: 'Independent & Academic Projects',
+          period: '2024 – Present',
+          location: 'India',
+          summary: richText([
+            'Designed and developed full-stack applications with a focus on backend architecture, REST APIs, database design, authentication, and role-based access control. Worked with Python, Node.js, Express.js, React, MongoDB, and PostgreSQL, alongside Docker and AWS for application deployment.',
+          ]),
+        },
+        {
+          role: 'Agentic AI & Backend Developer',
+          organization: 'Independent & Research Projects',
+          period: '2026 – Present',
+          location: 'India',
+          summary: richText([
+            'Designed and implemented intelligent backend systems using LLMs, LangChain, LangGraph, RAG, and multi-agent orchestration. Built context-aware agentic workflows, persistent memory mechanisms, and evidence-grounded AI pipelines through projects such as CareerPilot AI and ProAuth IQ, with a focus on reliable and scalable system architecture.',
           ]),
         },
       ],
@@ -452,11 +523,29 @@ const seed = async () => {
       collection: 'education',
       rows: [
         {
-          qualification: 'BSc Computer Science',
-          institution: 'University of Engineering & Technology',
-          period: '2021 – 2025',
+          qualification: 'Bachelor of Technology — Computer Science and Engineering',
+          institution: 'Sri Manakula Vinayagar Engineering College (SMVEC)',
+          period: '2023 – 2027',
+          location: 'Puducherry, India',
           summary: richText([
-            'Coursework in databases, distributed systems, and software engineering. Final project: a full-text search engine over lecture notes.',
+            'Focused on software engineering, data structures and algorithms, database management, computer networks, and application development. Developed practical expertise through full-stack projects, AI-powered applications, hackathons, and collaborative engineering initiatives. CGPA: 8.72 through the sixth semester.',
+          ]),
+        },
+        {
+          qualification: 'Honors in Artificial Intelligence and Machine Learning',
+          institution: 'Sri Manakula Vinayagar Engineering College — Department of AI & DS',
+          period: 'Alongside B.Tech',
+          location: 'Puducherry, India',
+          summary: richText([
+            'Specialized in Artificial Intelligence and Machine Learning, with a focus on predictive modeling, intelligent systems, data-driven problem-solving, and practical AI applications. Applied these concepts across healthcare risk prediction, intelligent automation, and AI-powered software projects.',
+          ]),
+        },
+        {
+          qualification: 'Higher Secondary Education — Biology Stream',
+          period: 'Completed in 2023',
+          location: 'Tamil Nadu, India',
+          summary: richText([
+            'Completed higher secondary education with a background in biological sciences before transitioning into Computer Science and Engineering, developing a new interest in programming, technology, and computational problem-solving.',
           ]),
         },
       ],
@@ -465,16 +554,60 @@ const seed = async () => {
       collection: 'certifications',
       rows: [
         {
-          title: 'Meta Back-End Developer Professional Certificate',
-          issuer: 'Meta (Coursera)',
-          issuedAt: '2024',
-          summary: 'Django, REST APIs, databases, and version control.',
+          title: 'Data Structures and Algorithms Using Java',
+          issuer: 'NPTEL',
+          issuedAt: '2025',
+          summary:
+            'Elite · Top 2% nationwide · 73%. Strengthened algorithmic thinking, Java programming, data structures, and computational problem-solving.',
         },
         {
-          title: 'PostgreSQL for Developers',
-          issuer: 'Coursera',
-          issuedAt: '2023',
-          summary: 'Query planning, indexing, and transaction isolation.',
+          title: 'Programming in Java',
+          issuer: 'NPTEL',
+          issuedAt: '2025',
+          summary:
+            'Elite + Silver · 82%. Developed proficiency in Java programming, object-oriented concepts, exception handling, and application development.',
+        },
+        {
+          title: 'Introduction to Large Language Models',
+          issuer: 'NPTEL',
+          issuedAt: '2025',
+          summary:
+            'Elite · 69%. Explored the foundations of large language models, transformer architectures, language modeling, and generative AI.',
+        },
+        {
+          title: 'Python for Data Science',
+          issuer: 'NPTEL',
+          issuedAt: '2024',
+          summary:
+            'Elite · 68%. Developed practical skills in Python-based data analysis, preprocessing, visualization, and statistical computing.',
+        },
+        {
+          title: 'The Joy of Computing Using Python',
+          issuer: 'NPTEL',
+          issuedAt: '2024',
+          summary:
+            'Elite · 63%. Strengthened Python programming fundamentals, computational thinking, and creative approaches to problem-solving.',
+        },
+        {
+          title: 'Database Management System',
+          issuer: 'NPTEL',
+          issuedAt: '2025',
+          summary:
+            'Successfully completed · 54%. Explored relational database design, SQL, normalization, transaction management, and database fundamentals.',
+        },
+        {
+          title: 'Google AI/ML Virtual Internship',
+          issuer: 'Google for Developers × EduSkills',
+          issuedAt: '2025',
+          summary:
+            'Completed practical learning in machine learning fundamentals, model development, and AI application workflows.',
+        },
+        {
+          title: 'AI & Sustainability Internship',
+          issuer: '1M1B Foundation — IBM SkillsBuild',
+          issuedAt: 'Mar 2025',
+          summary:
+            'Explored AI-driven approaches to sustainability, innovation, and technology-enabled social impact.',
         },
       ],
     },
@@ -482,15 +615,22 @@ const seed = async () => {
       collection: 'achievements',
       rows: [
         {
-          title: 'Shipped an operations console that replaced spreadsheets for 40k orders a year',
-          year: '2024',
+          title: 'National Top 50 — Unisys Innovation Program',
+          year: '2025',
           summary:
-            'Returned roughly six hours a week to the operations team and became the single source of truth for order state.',
+            'Selected as a national Top 50 Pre-Finalist among 1,000+ entries in the Unisys Innovation Program 2025 for Intel AI MediLocker, an AI-powered digital healthcare platform. Led the team and contributed to backend architecture, database design, and AI integration to address challenges in medical record management and personalized healthcare.',
         },
         {
-          title: 'Open-source contributions to Payload and Prisma ecosystems',
+          title: 'NPTEL Discipline Star — Computer Science and Engineering',
+          year: '2026',
+          summary:
+            'Recognized as an NPTEL Discipline Star in the Computer Science and Engineering domain for successfully completing over 50 weeks of discipline-specific coursework with Elite-level certifications. Received an invitation to the NPTEL Stars felicitation event at IIT Madras, recognizing consistent academic learning and technical excellence.',
+        },
+        {
+          title: 'NPTEL National Topper — Top 2% in DSA Using Java',
           year: '2025',
-          summary: 'Small fixes and documentation improvements picked up upstream.',
+          summary:
+            'Achieved a national Top 2% ranking in the NPTEL Data Structures and Algorithms Using Java certification examination, earning an Elite certificate and Topper recognition. This achievement reflects my commitment to strengthening programming fundamentals, algorithmic thinking, and problem-solving skills.',
         },
       ],
     },
@@ -498,11 +638,12 @@ const seed = async () => {
       collection: 'publications',
       rows: [
         {
-          title: 'Idempotency is a product feature',
-          venue: 'Personal engineering blog',
+          title:
+            'CareerPilot AI: A Multi-Agent Framework for Adaptive Career Navigation Using Artificial Intelligence',
+          venue: 'Research Manuscript — Publication in Progress',
           year: '2026',
           summary:
-            'Why designing for retries changes your API, your schema, and your on-call life.',
+            'This research explores an Agentic AI-based framework for adaptive and personalized career navigation using specialized AI agents, persistent user context, role-readiness assessments, and dynamic learning roadmaps. The proposed system addresses the limitations of static career recommendation platforms through continuous evaluation, confidence-based career rerouting, and context-aware guidance. The manuscript is currently in progress.',
         },
       ],
     },

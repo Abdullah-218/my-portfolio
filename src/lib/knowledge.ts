@@ -54,7 +54,7 @@ export type KnowledgeData = {
   }[]
   education: {
     qualification: string
-    institution: string
+    institution?: string | null
     period?: string | null
     location?: string | null
     summary?: string | null
@@ -63,6 +63,7 @@ export type KnowledgeData = {
     title: string
     issuer: string
     issuedAt?: string | null
+    credentialId?: string | null
     summary?: string | null
   }[]
   achievements: { title: string; year?: string | null; summary?: string | null }[]
@@ -250,7 +251,7 @@ export async function collectKnowledge(): Promise<KnowledgeData> {
     })),
     education: education.docs.map((entry) => ({
       qualification: line(entry.qualification),
-      institution: line(entry.institution),
+      institution: line(entry.institution) || null,
       period: entry.period,
       location: entry.location,
       summary: text(entry.summary),
@@ -259,6 +260,7 @@ export async function collectKnowledge(): Promise<KnowledgeData> {
       title: line(entry.title),
       issuer: line(entry.issuer),
       issuedAt: entry.issuedAt,
+      credentialId: entry.credentialId,
       summary: line(entry.summary),
     })),
     achievements: achievements.docs.map((entry) => ({
@@ -442,7 +444,7 @@ export function renderKnowledge(data: KnowledgeData, options: RenderOptions = {}
     ? `EDUCATION:\n${data.education
         .map((entry) =>
           [
-            `- ${entry.qualification}, ${entry.institution}${entry.period ? ` (${entry.period})` : ''}${entry.location ? `, ${entry.location}` : ''}`,
+            `- ${entry.qualification}${entry.institution ? `, ${entry.institution}` : ''}${entry.period ? ` (${entry.period})` : ''}${entry.location ? `, ${entry.location}` : ''}`,
             entry.summary ? `  ${entry.summary}` : '',
           ]
             .filter(Boolean)
@@ -455,7 +457,7 @@ export function renderKnowledge(data: KnowledgeData, options: RenderOptions = {}
     ? `CERTIFICATIONS:\n${data.certifications
         .map(
           (entry) =>
-            `- ${entry.title} — ${entry.issuer}${entry.issuedAt ? ` (${entry.issuedAt})` : ''}${entry.summary ? `. ${entry.summary}` : ''}`,
+            `- ${entry.title} — ${entry.issuer}${entry.issuedAt ? ` (${entry.issuedAt})` : ''}${entry.credentialId ? ` [credential ${entry.credentialId}]` : ''}${entry.summary ? `. ${entry.summary}` : ''}`,
         )
         .join('\n')}`
     : ''

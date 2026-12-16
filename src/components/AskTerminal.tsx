@@ -333,13 +333,17 @@ export default function AskTerminal({ botName, connectedTo, suggestions }: Props
       className={`ask ${open ? 'ask--open' : 'ask--closed'}${busy ? ' ask--streaming' : ''}`}
       role="region"
       aria-label={`Ask ${botName} about this site`}
+      onClick={() => {
+        if (!open) setExpanded(true)
+      }}
     >
       <div className="ask__bar">
         <span className="ask__dots">
           <button
             aria-label="Close terminal and clear the conversation"
             className="ask__dot ask__dot--close"
-            onClick={() => {
+            onClick={(event) => {
+              event.stopPropagation()
               setMessages([])
               setExpanded(false)
             }}
@@ -373,9 +377,12 @@ export default function AskTerminal({ botName, connectedTo, suggestions }: Props
         </span>
         <span className="ask__path">~/ask-me.sh</span>
         <span className="ask__bar-right">
-          <span className={open ? 'ask__status' : 'ask__status ask__status--rest'}>
+          <span
+            aria-label={open ? '200 ~ ready' : '204 ~ rest'}
+            className={open ? 'ask__status' : 'ask__status ask__status--rest'}
+          >
             <span className="dot" aria-hidden="true" />
-            {open ? 'ready' : 'rest'}
+            <span>{open ? '200 ~ ready' : '204 ~ rest'}</span>
           </span>
           <button
             aria-checked={open}
@@ -411,7 +418,12 @@ export default function AskTerminal({ botName, connectedTo, suggestions }: Props
 
               return message.from === 'bot' ? (
                 <div className="ask__msg" key={message.id}>
-                  <span className="ask__who">❯ {botName} <span className="ask__cloud" aria-hidden="true">☁️</span></span>
+                  <span className="ask__who">
+                    ❯ {botName}{' '}
+                    <span className="ask__cloud" aria-hidden="true">
+                      ☁️
+                    </span>
+                  </span>
                   <p className={message.streaming ? 'ask__text ask__streaming' : 'ask__text'}>
                     {withLinks(message.text)}
                     {message.streaming ? <span className="ask__caret" aria-hidden="true" /> : null}
@@ -427,7 +439,12 @@ export default function AskTerminal({ botName, connectedTo, suggestions }: Props
 
             {typing ? (
               <div className="ask__msg">
-                <span className="ask__who">❯ {botName} <span className="ask__cloud" aria-hidden="true">☁️</span></span>
+                <span className="ask__who">
+                  ❯ {botName}{' '}
+                  <span className="ask__cloud" aria-hidden="true">
+                    ☁️
+                  </span>
+                </span>
                 <p className="ask__text ask__typing" aria-label="thinking">
                   <i />
                   <i />

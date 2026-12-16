@@ -5,7 +5,15 @@ import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import PromptHeading from '@/components/PromptHeading'
 import RichTextContent from '@/components/RichText'
-import { GithubIcon, LinkedinIcon, MailIcon, TerminalIcon } from '@/components/icons'
+import Tagline from '@/components/Tagline'
+import {
+  GithubIcon,
+  LinkedinIcon,
+  MailIcon,
+  TerminalIcon,
+  TimelineIcon,
+  type TimelineIconName,
+} from '@/components/icons'
 import {
   mediaAlt,
   mediaHeight,
@@ -27,6 +35,13 @@ export const metadata: Metadata = {
 }
 
 const DEFAULT_ORDER = ['bio', 'timeline', 'now', 'gallery', 'socials']
+const TIMELINE_ICON_BY_YEAR: Record<number, TimelineIconName> = {
+  2022: 'sprout',
+  2023: 'code',
+  2024: 'database',
+  2025: 'brain',
+  2026: 'brain-circuit',
+}
 
 function pathOf(url?: string | null): string {
   if (!url) return ''
@@ -76,6 +91,18 @@ export default async function AboutPage() {
     if (key === 'now') return now.docs.length > 0
     return true
   })
+
+  const timelineGroups = timeline.docs.reduce<
+    { year: number; theme: string; entries: TimelineEntry[] }[]
+  >((groups, entry) => {
+    let group = groups.find((item) => item.year === entry.year)
+    if (!group) {
+      group = { year: entry.year, theme: entry.theme ?? '', entries: [] }
+      groups.push(group)
+    }
+    group.entries.push(entry)
+    return groups
+  }, [])
 
   const numFor = (key: string) => String(keys.indexOf(key) + 1).padStart(2, '0')
 
@@ -144,7 +171,7 @@ export default async function AboutPage() {
         return (
           <section className="section" key={key}>
             {head(key, 'the longer version', 'A bit about me', 'bio')}
-            <RichTextContent data={settings.about} dropCap />
+            <RichTextContent data={settings.about} className="about-bio" dropCap />
           </section>
         )
 
@@ -181,12 +208,39 @@ export default async function AboutPage() {
           <section className="section" key={key}>
             {head(key, 'how I got here', 'The short timeline', 'timeline')}
             <div className="timeline">
-              {timeline.docs.map((entry: TimelineEntry) => (
-                <article className="timeline__item" key={entry.id}>
-                  <span className="timeline__year">{entry.year}</span>
-                  <h3>{entry.title}</h3>
-                  <p className="muted">{entry.body}</p>
-                </article>
+              {timelineGroups.map((group) => (
+                <section className="timeline__group" key={group.year}>
+                  <span className="timeline__marker" aria-hidden="true">
+                    <TimelineIcon
+                      name={
+                        group.entries.find((entry) => entry.icon)?.icon ??
+                        TIMELINE_ICON_BY_YEAR[group.year] ??
+                        'code'
+                      }
+                    />
+                  </span>
+                  <div className="timeline__group-heading">
+                    <span className="timeline__year">{group.year}</span>
+                    {group.theme ? (
+                      <>
+                        <span className="timeline__separator" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="timeline__theme">{group.theme}</span>
+                      </>
+                    ) : null}
+                  </div>
+                  <div className="timeline__items">
+                    {group.entries.map((entry) => (
+                      <article className="timeline__item" key={entry.id}>
+                        <div className="timeline__content">
+                          <h3>{entry.title}</h3>
+                          <p className="muted">{entry.body}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           </section>
@@ -257,7 +311,11 @@ export default async function AboutPage() {
           </p>
 
           <p className="about-role">{settings.headline}</p>
-          <p className="about-intro">{settings.tagline}</p>
+          <Tagline
+            className="about-intro"
+            text={settings.tagline}
+            highlights={settings.taglineHighlights?.map(({ phrase }) => phrase) ?? []}
+          />
 
           <dl className="about-facts">
             <div className="about-fact">

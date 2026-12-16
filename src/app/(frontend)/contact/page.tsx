@@ -5,9 +5,12 @@ import ContactSection from '@/components/ContactSection'
 import PromptHeading from '@/components/PromptHeading'
 import { getClient } from '@/lib/payload'
 
+const PAGE_DESCRIPTION =
+  "Have an interesting opportunity, a project idea, or just something worth discussing? I'm always open to meaningful conversations. No API key required."
+
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Get in touch about roles, freelance work, or technical questions.',
+  description: PAGE_DESCRIPTION,
 }
 
 export default async function ContactPage() {
@@ -23,9 +26,7 @@ export default async function ContactPage() {
           <PromptHeading>
             cat <span className="accent">~/contact</span>
           </PromptHeading>
-          <p className="lede">
-            The fastest way to reach me is email. The form below lands in the same inbox.
-          </p>
+          <p className="lede">{PAGE_DESCRIPTION}</p>
         </div>
         <p className="section__aside">
           ~/contact

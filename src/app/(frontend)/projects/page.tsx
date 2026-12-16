@@ -10,9 +10,12 @@ import type { Project, Skill } from '@/payload-types'
 
 export const revalidate = 60
 
+const PAGE_DESCRIPTION =
+  "A collection of things I've built — intelligent systems, full-stack applications, and technical experiments. Each project has a story, a set of engineering decisions, and probably a few late-night debugging sessions."
+
 export const metadata: Metadata = {
   title: 'Projects',
-  description: 'A full index of things I have built: products, tools, and experiments.',
+  description: PAGE_DESCRIPTION,
 }
 
 export default async function ProjectsPage() {
@@ -49,14 +52,11 @@ export default async function ProjectsPage() {
     <>
       <Breadcrumb path="projects" meta={`${projects.totalDocs} entries`} />
 
-      <div className="page-head">
+      <div className="page-head page-head--wide">
         <PromptHeading>
           ls -al <span className="accent">~/projects</span>
         </PromptHeading>
-        <p className="lede">
-          A full index of things I have built: products, tools, and experiments. Each one links to a
-          case study with the decisions and trade-offs behind it.
-        </p>
+        <p className="lede">{PAGE_DESCRIPTION}</p>
       </div>
 
       {rows.length > 0 ? (

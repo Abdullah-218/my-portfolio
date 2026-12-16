@@ -31,8 +31,9 @@ export type AskExperience = {
 
 export type AskEducation = {
   qualification: string
-  institution: string
+  institution?: string | null
   period?: string | null
+  location?: string | null
   summary?: string | null
 }
 
@@ -40,6 +41,7 @@ export type AskCertification = {
   title: string
   issuer: string
   issuedAt?: string | null
+  credentialId?: string | null
   summary?: string | null
 }
 
@@ -202,7 +204,14 @@ function resolveCd(input: string, ctx: AskContext): { target?: CdTarget; error?:
     .replace(/\/+$/, '')
     .toLowerCase()
 
-  if (!path || path === '.' || path === '..' || path === '~' || path === 'home' || path === 'root') {
+  if (
+    !path ||
+    path === '.' ||
+    path === '..' ||
+    path === '~' ||
+    path === 'home' ||
+    path === 'root'
+  ) {
     return { target: HOME }
   }
 
@@ -282,6 +291,67 @@ function listTimeline(ctx: AskContext): string {
   return `timeline/ (${ctx.timeline.length})\n${rows.join('\n')}\n→ /about`
 }
 
+function listEducation(ctx: AskContext): string {
+  const rows = ctx.education ?? []
+  if (!rows.length) return 'education/ is empty — no education listed yet.'
+  return `education/ (${rows.length})\n${rows
+    .map((entry, index) => {
+      const details = [
+        `  ${entry.qualification}${entry.institution ? ` — ${entry.institution}` : ''}${entry.period ? ` (${entry.period})` : ''}`,
+        entry.location ? `  Location: ${entry.location}` : '',
+        entry.summary ? `  ${entry.summary}` : '',
+      ].filter(Boolean)
+      return `[${index + 1}] ${details.join('\n')}`
+    })
+    .join('\n')}`
+}
+
+function listMilestones(ctx: AskContext): string {
+  const achievements = ctx.achievements ?? []
+  const certifications = ctx.certifications ?? []
+  if (!achievements.length && !certifications.length) {
+    return 'milestones/ is empty — no achievements or certifications listed yet.'
+  }
+
+  const sections = [
+    achievements.length
+      ? `ACHIEVEMENTS:\n${achievements
+          .map(
+            (entry) =>
+              `- ${entry.title}${entry.year ? ` (${entry.year})` : ''}${entry.summary ? ` — ${entry.summary}` : ''}`,
+          )
+          .join('\n')}`
+      : '',
+    certifications.length
+      ? `CERTIFICATIONS:\n${certifications
+          .map(
+            (entry) =>
+              `- ${entry.title} — ${entry.issuer}${entry.issuedAt ? ` (${entry.issuedAt})` : ''}${entry.credentialId ? ` · ID ${entry.credentialId}` : ''}${entry.summary ? `. ${entry.summary}` : ''}`,
+          )
+          .join('\n')}`
+      : '',
+  ].filter(Boolean)
+  return `milestones/ (${achievements.length + certifications.length})\n${sections.join('\n')}`
+}
+
+function listResearch(ctx: AskContext): string {
+  if (!ctx.publications?.length) return 'research/ is empty — no research listed yet.'
+  const rows = ctx.publications.map(
+    (entry, index) =>
+      `[${index + 1}] ${entry.title}${entry.venue ? ` — ${entry.venue}` : ''}${entry.year ? ` (${entry.year})` : ''}`,
+  )
+  return `research/ (${ctx.publications.length})\n${rows.join('\n')}`
+}
+
+function normaliseKnowledgePath(path: string): string {
+  return path
+    .trim()
+    .replace(/^[$>]\s*/, '')
+    .replace(/^~?\//, '')
+    .replace(/\/+$/, '')
+    .toLowerCase()
+}
+
 function listRoot(ctx: AskContext): string {
   const count = (n: number) => `${n} entr${n === 1 ? 'y' : 'ies'}`
   return [
@@ -290,9 +360,12 @@ function listRoot(ctx: AskContext): string {
     `skills/            ${count(ctx.skills.length)}`,
     `blog/              ${count(ctx.posts.length)}`,
     `recommendations/   ${count(ctx.quotes.length)}`,
+    `education/         ${count(ctx.education?.length ?? 0)}`,
+    `milestones/        ${count((ctx.achievements?.length ?? 0) + (ctx.certifications?.length ?? 0))}`,
+    `research/          ${count(ctx.publications?.length ?? 0)}`,
     'about.md           bio · timeline · now',
     'contact.txt        email · location · status',
-    '→ ls projects/ · ls skills/ · ls blog/ · cat about',
+    '→ ls projects/ · ls ~/research · cat ~/education · cat ~/milestones',
   ].join('\n')
 }
 
@@ -339,13 +412,15 @@ function runCat(path: string, ctx: AskContext): string {
 
   const directory = resolveDirectory(head ?? '')
   if (directory === 'about' || directory === 'contact') return runList(directory, ctx)
+  if (head === 'education') return listEducation(ctx)
+  if (head === 'milestones') return listMilestones(ctx)
   return `cat: ${path.trim()}: No such file. Try \`ls\`.`
 }
 
 const HELP = [
-  'commands: ls · ls projects/ · ls skills/ · ls blog/ · ls recommendations/ · ls timeline/',
-  'cat about · cat contact · cat projects/<slug> · cat blog/<slug>',
-  'cd projects · cd blog · cd about · cd contact · cd skills · cd timeline · cd recommendations',
+  'commands: ls · ls projects/ · ls skills/ · ls blog/ · ls recommendations/ · ls timeline/ · ls ~/research',
+  'cat about · cat contact · cat ~/education · cat ~/milestones · cat projects/<slug> · cat blog/<slug>',
+  'cd projects · cd blog · cd about · cd skills · cd timeline · cd recommendations',
   'or just ask a question in plain English.',
 ].join('\n')
 
@@ -781,22 +856,25 @@ function renderIntent(intent: Intent, ctx: AskContext, random: () => number): st
       const extra =
         rows.length > 1
           ? ` Also: ${list(
-              rows.slice(1).map((row) => `${row.qualification}, ${row.institution}`),
+              rows
+                .slice(1)
+                .map(
+                  (row) => `${row.qualification}${row.institution ? `, ${row.institution}` : ''}`,
+                ),
               2,
             )}.`
           : ''
-      return `${who} studied ${first.qualification} at ${first.institution}${first.period ? ` (${first.period})` : ''}.${extra}`
+      return `${who} studied ${first.qualification}${first.institution ? ` at ${first.institution}` : ''}${first.period ? ` (${first.period})` : ''}.${extra}`
     }
     case 'experience': {
       const rows = ctx.experience ?? []
       if (!rows.length) return `${who} keeps the work history on ~/about.`
-      const head = rows[0]
-      return `Currently ${head.role} at ${head.organization}${head.period ? ` (${head.period})` : ''}. Before that: ${
-        list(
-          rows.slice(1).map((row) => `${row.role} at ${row.organization}`),
-          3,
-        ) || 'see ~/about'
-      }.`
+      return `Work experience: ${list(
+        rows.map(
+          (row) => `${row.role} at ${row.organization}${row.period ? ` (${row.period})` : ''}`,
+        ),
+        4,
+      )}.`
     }
     case 'certifications': {
       const rows = ctx.certifications ?? []
@@ -852,6 +930,7 @@ function runCommand(text: string, ctx: AskContext): string | null {
       const { target, error } = resolveCd(rest, ctx)
       return error ?? `changing directory → ${target!.label}`
     }
+    if (normaliseKnowledgePath(rest) === 'research') return listResearch(ctx)
     if (!rest.trim()) return runList(null, ctx)
     const directory = resolveDirectory(rest)
     return directory
@@ -861,6 +940,7 @@ function runCommand(text: string, ctx: AskContext): string | null {
 
   // Bare paths such as "~/skills" or "/blog" list that directory.
   if (BARE_PATH.test(text)) {
+    if (normaliseKnowledgePath(text) === 'research') return listResearch(ctx)
     const directory = resolveDirectory(text)
     if (directory) return runList(directory, ctx)
   }
@@ -934,12 +1014,12 @@ export function buildFacts(ctx: AskContext): string {
   }
   if (ctx.education?.length) {
     lines.push(
-      `education: ${ctx.education.map((row) => `${row.qualification}, ${row.institution}${row.period ? ` (${row.period})` : ''}`).join(' | ')}`,
+      `education: ${ctx.education.map((row) => `${row.qualification}${row.institution ? `, ${row.institution}` : ''}${row.period ? ` (${row.period})` : ''}`).join(' | ')}`,
     )
   }
   if (ctx.certifications?.length) {
     lines.push(
-      `certifications: ${ctx.certifications.map((row) => `${row.title} (${row.issuer}${row.issuedAt ? `, ${row.issuedAt}` : ''})`).join(' | ')}`,
+      `certifications: ${ctx.certifications.map((row) => `${row.title} (${row.issuer}${row.issuedAt ? `, ${row.issuedAt}` : ''})${row.credentialId ? ` [credential ${row.credentialId}]` : ''}`).join(' | ')}`,
     )
   }
   if (ctx.achievements?.length) {

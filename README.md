@@ -8,7 +8,7 @@ Every piece of public content is editable from `/admin`. No deploys to change a 
 
 | Content | Where | Notes |
 | --- | --- | --- |
-| Name, role, tagline, availability, location, socials, resume PDF, portrait | Globals → Site settings | Drives the hero, header, footer, contact page |
+| Name, role, tagline, highlighted tagline phrases, availability, location, socials, resume PDF, portrait | Globals → Site settings → Profile | Tagline text drives the hero and About intro; add exact phrases to `Green phrases` to accent them on both |
 | Contact block: email, location, timezone, status, stack, GitHub, LinkedIn, booking link, resume | Globals → Site settings → Contact | Values render in accent; GitHub and LinkedIn become links |
 | Resume PDF | Documents, then Site settings → Contact → `resumeFile` | Upload a PDF, select it in settings; About shows `→ resume · view pdf ↗ · download ↓`, the hero button and the terminal use the same file. `resumeUrl` is only a fallback link |
 | Logo | Media, then Site settings → Profile → `logo` | Source mark for the browser-tab favicon (the header keeps its green dot). The served icons are static exports in `public/`: `favicon.ico` (16/32/48/64), `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`, `apple-touch-icon-precomposed.png`. Replace these files if the logo changes |
@@ -17,7 +17,7 @@ Every piece of public content is editable from `/admin`. No deploys to change a 
 | Ask-me terminal answers | Everything above | The hero terminal reads the same CMS content, so nothing needs editing twice |
 | Which projects are featured and in what order | Projects → `featuredRank` | Lowest rank first; empty rank hides it from the featured list |
 | Skills | Skills | Grouped by category (Backend, Frontend, Database, Cloud, AI, Framework, Programming language, Additional skills). Rendered as the **Skills & tools** block under the project list on `/projects`, and read by the hero terminal (`ls skills/`) and the assistant knowledge base |
-| Timeline ("how I got here") | Timeline | Ordered, hideable |
+| Timeline ("how I got here") | Timeline | Add one entry per milestone; entries sharing a year use the same `theme` and optional icon. Ordered and hideable |
 | "Currently" cards | Currently | Ordered, hideable |
 | Gallery photos | Gallery | Ordered, hideable |
 | Section order and visibility | Globals → Page sections | Reorder or disable hero, projects, recommendations, contact, bio, gallery, timeline, now, socials |
@@ -157,6 +157,7 @@ returns { reply, engine: 'gemini' | 'local-model' | 'script' }
 - **Never sent to the model:** admin users, contact submissions, recommendation authors (emails/verification), drafts and unchecked rows, media internals, document IDs.
 - **Injection guard:** CMS text is wrapped in `<portfolio_knowledge>` and the system instruction marks it untrusted data; the delimiters are stripped from the content so it cannot break out.
 - **New content types** (admin group **Knowledge**): Work experience, Education, Certifications, Achievements, Publications. Add rows, tick *visible*, and the assistant answers from them immediately.
+- **Terminal shortcuts:** `cat ~/milestones` shows achievements and certifications, `ls ~/research` lists publications, and `cat ~/education` shows education entries.
 - **Reliability:** a Gemini failure (quota, timeout, bad key, malformed reply) falls back to the local model, then to the deterministic engine. The response contract never changes, and answers are sent `Cache-Control: no-store`.
 - **Follow-ups:** the terminal sends the last six turns; only `user`/`model` roles are accepted, so a crafted `system` turn is dropped. Every new question still passes the off-topic gate, and a short follow-up inherits the topic of the previous turn.
 - **Streaming replies:** add `"stream": true` to the request body and the endpoint answers with server-sent events — `data: {"delta":"…"}` pieces as Gemini produces them, then `data: {"done":true,"engine":"gemini"}`. Without the flag the original JSON `{ reply, engine }` contract is unchanged. Scripted and fallback answers are sent as one delta; the terminal types them out character by character (`prefers-reduced-motion` shows them instantly).

@@ -75,6 +75,56 @@ describe('answerQuestion', () => {
     expect(ask('cat projects/ledger-api')).toContain('Double-entry ledger.')
   })
 
+  it('supports knowledge commands for milestones, research, and education', () => {
+    const knowledge: AskContext = {
+      ...ctx,
+      education: [
+        {
+          qualification: 'Higher Secondary Education — Biology Stream',
+          period: 'Completed in 2023',
+          location: 'Tamil Nadu, India',
+          summary: 'Studied biological sciences before transitioning into computer science.',
+        },
+      ],
+      achievements: [
+        {
+          title: 'National Top 50 — Unisys Innovation Program',
+          year: '2025',
+          summary: 'Selected among 1,000+ entries.',
+        },
+      ],
+      certifications: [
+        {
+          title: 'Data Structures and Algorithms Using Java',
+          issuer: 'NPTEL',
+          issuedAt: '2025',
+          summary: 'Elite · Top 2% nationwide · 73%.',
+        },
+      ],
+      publications: [
+        {
+          title: 'CareerPilot AI',
+          venue: 'Research Manuscript — Publication in Progress',
+          year: '2026',
+        },
+      ],
+    }
+
+    expect(answerQuestion('cat ~/milestones', knowledge)).toContain(
+      'National Top 50 — Unisys Innovation Program',
+    )
+    expect(answerQuestion('cat ~/milestones', knowledge)).toContain(
+      'Data Structures and Algorithms Using Java',
+    )
+    expect(answerQuestion('ls ~/research', knowledge)).toContain(
+      'CareerPilot AI — Research Manuscript — Publication in Progress (2026)',
+    )
+    expect(answerQuestion('cat ~/education', knowledge)).toContain(
+      'Higher Secondary Education — Biology Stream (Completed in 2023)',
+    )
+    expect(answerQuestion('ls', knowledge)).toContain('research/')
+  })
+
   it('rejects unknown paths like a shell would', () => {
     expect(ask('ls google/')).toContain('No such directory')
     expect(ask('cat projects/nope')).toContain('No such project')
@@ -183,6 +233,21 @@ describe('knowledge topics', () => {
     expect(facts).toContain('certifications: AWS SAA')
     expect(facts).toContain('achievements: Hackathon winner')
     expect(facts).toContain('publications: Ledgers in practice')
+  })
+
+  it('does not require a school name to describe education', () => {
+    const withoutInstitution = {
+      ...rich,
+      education: [{ qualification: 'Higher Secondary Education — Biology Stream' }],
+    }
+
+    expect(answerQuestion('where did you study?', withoutInstitution)).toContain(
+      'studied Higher Secondary Education — Biology Stream',
+    )
+    expect(buildFacts(withoutInstitution)).toContain(
+      'education: Higher Secondary Education — Biology Stream',
+    )
+    expect(buildFacts(withoutInstitution)).not.toContain('undefined')
   })
 })
 

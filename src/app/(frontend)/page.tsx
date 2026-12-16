@@ -6,6 +6,7 @@ import ContactSection from '@/components/ContactSection'
 import ProjectCard from '@/components/ProjectCard'
 import PromptHeading from '@/components/PromptHeading'
 import RecommendationCard from '@/components/RecommendationCard'
+import Tagline from '@/components/Tagline'
 import { getClient } from '@/lib/payload'
 import type { Project, Recommendation } from '@/payload-types'
 import { resumeUrlOf } from '@/lib/resume'
@@ -26,7 +27,9 @@ const SUGGESTIONS = [
   'ls projects/',
   'ls skills/',
   'cd about',
-  'cd contact',
+  'cat ~/milestones',
+  'ls ~/research',
+  'cat ~/education',
   'tell me about your projects',
   'tell me about your work experience',
 ]
@@ -79,7 +82,11 @@ export default async function HomePage() {
           hi, I&apos;m <span className="accent">{settings.name}</span>
         </PromptHeading>
         <p className="hero__headline">{settings.headline}</p>
-        <p className="hero__tagline">{settings.tagline}</p>
+        <Tagline
+          className="hero__tagline"
+          text={settings.tagline}
+          highlights={settings.taglineHighlights?.map(({ phrase }) => phrase) ?? []}
+        />
 
         <div className="hero__actions">
           <Link className="button" href="/contact">

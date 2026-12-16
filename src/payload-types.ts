@@ -504,7 +504,7 @@ export interface Skill {
   createdAt: string;
 }
 /**
- * The "how I got here" timeline on the About page.
+ * The grouped "how I got here" timeline on the About page. Create one entry per milestone and repeat the same theme for entries in the same year.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "timeline-entries".
@@ -512,6 +512,14 @@ export interface Skill {
 export interface TimelineEntry {
   id: number;
   year: number;
+  /**
+   * Short label shown beside the year (e.g. "AI & Cloud"). Use the same label for every entry in the same year.
+   */
+  theme?: string | null;
+  /**
+   * Optional icon for this year group. Set the same icon on entries in the same year; blank uses an automatic icon based on the year.
+   */
+  icon?: ('brain-circuit' | 'brain' | 'database' | 'code' | 'sprout') | null;
   title: string;
   body: string;
   order?: number | null;
@@ -653,7 +661,10 @@ export interface WorkExperience {
 export interface Education {
   id: number;
   qualification: string;
-  institution: string;
+  /**
+   * Optional; leave blank when the institution name is not available.
+   */
+  institution?: string | null;
   /**
    * Free text, e.g. "2019 – 2023".
    */
@@ -1127,6 +1138,8 @@ export interface SkillsSelect<T extends boolean = true> {
  */
 export interface TimelineEntriesSelect<T extends boolean = true> {
   year?: T;
+  theme?: T;
+  icon?: T;
   title?: T;
   body?: T;
   order?: T;
@@ -1326,9 +1339,18 @@ export interface SiteSetting {
    */
   headline: string;
   /**
-   * One or two proof sentences for the hero.
+   * Your introduction shown on the homepage and About page. Separate paragraphs with a blank line.
    */
   tagline: string;
+  /**
+   * Add exact phrases from your tagline to display in green on the homepage and About page.
+   */
+  taglineHighlights?:
+    | {
+        phrase: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Your GitHub handle. Shown next to your name on the About page and as the linked author in every blog post byline.
    */
@@ -1451,6 +1473,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   name?: T;
   headline?: T;
   tagline?: T;
+  taglineHighlights?:
+    | T
+    | {
+        phrase?: T;
+        id?: T;
+      };
   handle?: T;
   logo?: T;
   portrait?: T;

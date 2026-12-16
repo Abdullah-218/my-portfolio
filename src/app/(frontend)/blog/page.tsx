@@ -9,9 +9,12 @@ import { postReadingMinutes } from '@/lib/reading'
 
 export const revalidate = 60
 
+const PAGE_DESCRIPTION =
+  'Notes on backend engineering, Agentic AI, system design, and everything interesting I discover along the way. A collection of technical insights, hands-on experiments, personal milestones, achievements, and things worth sharing — from lessons learned to ideas worth exploring.'
+
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Field notes from building software end to end.',
+  description: PAGE_DESCRIPTION,
 }
 
 export default async function BlogPage() {
@@ -40,13 +43,11 @@ export default async function BlogPage() {
     <>
       <Breadcrumb path="blog" meta={`${posts.totalDocs} entries`} />
 
-      <div className="page-head">
+      <div className="page-head page-head--wide">
         <PromptHeading>
           cat <span className="accent">~/notes</span>
         </PromptHeading>
-        <p className="lede">
-          Notes on architecture, backend craft, and shipping products. Written while building.
-        </p>
+        <p className="lede">{PAGE_DESCRIPTION}</p>
       </div>
 
       <BlogShell posts={items} />

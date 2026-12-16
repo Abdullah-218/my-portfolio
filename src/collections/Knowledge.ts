@@ -66,7 +66,11 @@ export const Education = knowledgeCollection(
   { singular: 'Education', plural: 'Education' },
   [
     { name: 'qualification', type: 'text', required: true },
-    { name: 'institution', type: 'text', required: true },
+    {
+      name: 'institution',
+      type: 'text',
+      admin: { description: 'Optional; leave blank when the institution name is not available.' },
+    },
     { name: 'period', type: 'text', admin: { description: 'Free text, e.g. "2019 – 2023".' } },
     { name: 'location', type: 'text' },
     { name: 'summary', type: 'richText', admin: { description: 'Focus, thesis, relevant work.' } },

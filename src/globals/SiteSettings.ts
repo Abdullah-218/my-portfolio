@@ -37,8 +37,25 @@ export const SiteSettings: GlobalConfig = {
               type: 'textarea',
               required: true,
               defaultValue:
-                'I build production systems end to end: Postgres schemas, Express APIs, and React interfaces that hold up.',
-              admin: { description: 'One or two proof sentences for the hero.' },
+                'I build backend systems, full-stack applications, and AI-powered solutions that turn complex ideas into practical products. From designing APIs to orchestrating AI agents, I enjoy figuring out how all the pieces fit together. Occasionally, the bugs have other plans.\n\nAlways building, always learning, and occasionally asking why it worked before I touched it.\nStill debugging life, but my code is getting better.',
+              admin: {
+                description:
+                  'Your introduction shown on the homepage and About page. Separate paragraphs with a blank line.',
+              },
+            },
+            {
+              name: 'taglineHighlights',
+              type: 'array',
+              labels: { singular: 'Green phrase', plural: 'Green phrases' },
+              defaultValue: [
+                { phrase: 'why it worked before I touched it.' },
+                { phrase: 'Still debugging life, but my code is getting better.' },
+              ],
+              admin: {
+                description:
+                  'Add exact phrases from your tagline to display in green on the homepage and About page.',
+              },
+              fields: [{ name: 'phrase', type: 'text', required: true }],
             },
             {
               name: 'handle',
