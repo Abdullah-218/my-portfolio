@@ -300,7 +300,16 @@ src/
 
 - **Database:** use a managed Postgres (Neon, Supabase, Railway). Set `DATABASE_URL`.
 - **Migrations:** run `npx payload migrate` during deploy. Dev uses schema push.
-- **Media:** local disk is fine on a VM. On serverless hosts the filesystem is ephemeral, so switch the upload adapter to S3/R2 (Payload's `@payloadcms/storage-s3`).
+  The initial migration lives in `src/migrations/`. On Vercel, set the Build
+  Command to `npx payload migrate && npm run build` so the schema is applied
+  before the app is built.
+- **Media:** local disk is fine on a VM. On serverless hosts the filesystem is
+  ephemeral, so uploads go to Vercel Blob via `@payloadcms/storage-vercel-blob`.
+  The plugin is enabled only when `BLOB_READ_WRITE_TOKEN` is set (Vercel injects
+  it once a Blob store is connected), so local dev keeps writing to
+  `public/media` and `public/documents`. `alwaysInsertFields` keeps the upload
+  schema identical in both modes. `next.config.ts` allows the Blob host in
+  `images.remotePatterns`.
 - **Secrets:** rotate `PAYLOAD_SECRET`, change the seeded admin password, set `NEXT_PUBLIC_SITE_URL` to the real domain.
 
 ## Scripts

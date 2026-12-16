@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -34,6 +35,12 @@ const dirname = path.dirname(filename)
 // Optional: with RESEND_API_KEY set, Payload sends through Resend (used by the
 // contact form notification). Without it, Payload's console transport logs mail.
 const resendApiKey = process.env.RESEND_API_KEY
+
+// Optional: with BLOB_READ_WRITE_TOKEN set (Vercel injects it automatically),
+// uploads go to Vercel Blob instead of the local disk. Vercel's filesystem is
+// read-only, so production requires this. Local dev keeps writing to
+// public/media and public/documents because the token is absent.
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
 
 export default buildConfig({
   admin: {
@@ -85,5 +92,18 @@ export default buildConfig({
         }),
       }
     : {}),
-  plugins: [],
+  plugins: [
+    vercelBlobStorage({
+      enabled: Boolean(blobToken),
+      token: blobToken,
+      // Keep the upload schema identical in every environment. Without this the
+      // plugin only adds its `prefix` field when a token is present, which would
+      // make the local and production schemas diverge.
+      alwaysInsertFields: true,
+      collections: {
+        media: true,
+        documents: true,
+      },
+    }),
+  ],
 })

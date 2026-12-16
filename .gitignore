@@ -51,3 +51,6 @@ node_modules/
 
 .pgdata
 /public/media
+
+# local database + upload backups (never commit)
+/.backups
