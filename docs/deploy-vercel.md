@@ -20,10 +20,28 @@ The transfer therefore splits schema from data:
 
 1. `payload migrate` builds the schema from `src/migrations/` and records the
    migration as batch 1.
-2. `pg_restore --data-only` copies the rows in.
+2. `src/scripts/restore-neon.ts` copies the rows in (see below).
 
-The only conflict is the `payload_migrations` row itself, which is expected and
-harmless — the migrated row is the correct one to keep.
+### Why a script instead of `pg_restore --data-only`
+
+The dump lists tables alphabetically, so children (e.g. `payload_preferences_rels`)
+come before parents (`users`). A plain restore therefore needs foreign-key
+triggers disabled — and both ways to do that (`pg_restore --disable-triggers`,
+`SET session_replication_role = replica`) require a real Postgres superuser.
+Neon's `neondb_owner` is not one: they fail with
+`permission denied: "RI_ConstraintTrigger_..." is a system trigger`.
+
+`src/scripts/restore-neon.ts` reads the dump, copies each table with
+`pg_restore --table` **parents first** (order computed from the target's own
+foreign keys) through a single `psql --single-transaction`, then advances every
+`id` sequence to the restored maximum so the next admin insert never collides.
+It skips `payload_migrations` entirely and refuses to run unless the target is
+freshly migrated and empty. If the role *does* allow `replica`, it uses one bulk
+COPY pass instead.
+
+Rehearsed locally against a non-superuser role that has the same limits as Neon:
+343 rows across 36 tables restored, counts matched the source, Payload read the
+content back and the admin user logged in.
 
 ## 1. Create the Neon database
 
@@ -58,10 +76,18 @@ export NEON_DATABASE_URL='postgresql://...neon.tech/neondb?sslmode=require'
 # 1. Schema from the migration files, recorded as batch 1.
 DATABASE_URL="$NEON_DATABASE_URL" npx payload migrate
 
-# 2. Rows only. The payload_migrations conflict is expected.
-pg_restore --no-owner --no-privileges --data-only --disable-triggers \
-  --dbname="$NEON_DATABASE_URL" ".backups/db-$STAMP.dump"
+# 2. Preview the restore plan (nothing is written).
+NEON_DATABASE_URL="$NEON_DATABASE_URL" npx tsx src/scripts/restore-neon.ts \
+  ".backups/db-$STAMP.dump" --dry-run
+
+# 3. Copy the rows. One transaction: all 343 rows land or none do.
+NEON_DATABASE_URL="$NEON_DATABASE_URL" npx tsx src/scripts/restore-neon.ts \
+  ".backups/db-$STAMP.dump"
 ```
+
+Expected output: `Restored 343 rows (parent-first order). Row counts match the dump.`
+`pg_restore` / `psql` come from the local PostgreSQL install and must be on
+`PATH` (Homebrew: `/opt/homebrew/bin`, version 14.20 works against Neon).
 
 Verify:
 
@@ -111,6 +137,15 @@ Preview):
 `BLOB_READ_WRITE_TOKEN` is injected by the Blob integration — do not set it by
 hand.
 
+Notes:
+
+- `NEXT_PUBLIC_SITE_URL` is commented out in the local `.env` (it defaults to
+  `http://localhost:3000`). It **must** be set in Vercel, otherwise canonical
+  URLs, sitemap, Open Graph and OAuth redirects point at localhost.
+- `PAYLOAD_SECRET` must be new: changing it only invalidates existing admin
+  sessions, which is fine on a fresh deployment.
+- Generate the secret with `openssl rand -base64 32`.
+
 Update the GitHub and LinkedIn OAuth apps so their callback URLs point at the
 production domain, otherwise recommendation verification breaks in production.
 
@@ -126,13 +161,41 @@ Migrations only run on production deploys, so preview builds never touch the
 schema. `npx payload migrate` is a no-op when the migration is already recorded,
 which makes it safe to run on every production build.
 
-## 7. Cutover
+## 7. Domain (itzabdullah.com)
+
+DNS currently lives at Hostinger (`ns1/ns2` → `*.dns-parking.com`) and the apex
+points at Hostinger parking (`2.57.91.91`). Mail is also on Hostinger
+(`MX mx1/mx2.hostinger.com`, SPF TXT `include:_spf.mail.hostinger.com`).
+
+1. Vercel → Project → **Settings → Domains → Add** `itzabdullah.com`, then add
+   `www.itzabdullah.com` and choose **Redirect to apex** (or the reverse — one
+   canonical host).
+2. Vercel shows the exact records to create. With the current Hostinger DNS
+   setup, in **hPanel → Domains → DNS / Nameservers**:
+   - `A` record `@` → `76.76.21.21` (replace the parking IP)
+   - `CNAME` record `www` → `cname.vercel-dns.com` (replace the existing one)
+   - leave every `MX` and `TXT` (SPF) record untouched — domain email keeps
+     working because only web traffic moves.
+3. Wait for Vercel to verify (usually minutes; DNS propagation can take up to a
+   few hours). HTTPS is issued and renewed automatically.
+4. Alternative: switch the domain's nameservers to `ns1.vercel-dns.com` /
+   `ns2.vercel-dns.com` and let Vercel manage DNS — then recreate the MX/SPF
+   records in Vercel's DNS panel first so mail is not interrupted.
+
+Do the DNS change only after the preview deployment looks correct, so the live
+domain never shows a broken site.
+
+## 8. Cutover
 
 1. Deploy to a preview URL first and check: home, `/projects`, `/blog`,
    `/about`, `/contact`, `/recommendations`, `/admin`, and that images load.
 2. Confirm an image URL resolves to `*.public.blob.vercel-storage.com`.
-3. Add `itzabdullah.com` under **Settings → Domains** and point DNS at Vercel.
+3. Add `itzabdullah.com` per section 7.
 4. Rotate the admin password after the first production login.
+5. After confirming production is correct, remove the one-off
+   `BLOB_READ_WRITE_TOKEN` from your local shell history. Local `.env` stays
+   pointed at the local database; day-to-day edits happen in the production
+   admin panel from then on.
 
 ## Rollback
 
