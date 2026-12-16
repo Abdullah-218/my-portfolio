@@ -113,6 +113,26 @@ It also reports rows whose files are missing from disk. `media` id 29
 (`at_IIT.jpg`) is one such pre-existing broken record; add `--prune-missing` to
 delete it.
 
+The content type is sniffed from the file's bytes first and only then from its
+extension, so odd filenames such as `.jpg` still upload as `image/jpeg`.
+
+### Where images are served from
+
+| Environment | `BLOB_READ_WRITE_TOKEN` | Stored `url` in DB | Images load from |
+| --- | --- | --- | --- |
+| Local dev | absent | `/api/media/file/<name>` | `public/media` on disk |
+| Vercel | present | `/api/media/file/<name>`, rewritten on every read | `<store>.public.blob.vercel-storage.com/<name>` directly |
+
+In production the Blob plugin runs with `disablePayloadAccessControl`, so the
+`afterRead` hook replaces every media/document URL (including `sizes.*`) with
+its direct public Blob URL. The database rows are not modified. If the token is
+missing at runtime the plugin is disabled, Payload falls back to its local-disk
+handler, and every `/api/media/file/*` request returns
+`500 {"errors":[{"message":"Something went wrong."}]}` because `public/media`
+is gitignored and absent on Vercel. In that case check that the Blob store is
+connected to the project's **Production** environment (the token should start
+with `vercel_blob_rw_<current store id>_`) and redeploy.
+
 ## 5. Environment variables
 
 Set these in **Project → Settings → Environment Variables** (Production and

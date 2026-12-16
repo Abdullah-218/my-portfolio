@@ -101,8 +101,12 @@ export default buildConfig({
       // make the local and production schemas diverge.
       alwaysInsertFields: true,
       collections: {
-        media: true,
-        documents: true,
+        // Hand out the public Blob URL directly instead of the
+        // /api/media/file/* proxy. The proxy has to call Blob with the token
+        // on every request, so a missing token there turns every upload into a
+        // 500. Direct URLs are also what next.config.ts remotePatterns expects.
+        media: { disablePayloadAccessControl: true },
+        documents: { disablePayloadAccessControl: true },
       },
     }),
   ],

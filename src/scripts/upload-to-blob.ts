@@ -18,6 +18,8 @@ import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { contentTypeFor } from '../lib/content-type'
+
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(dirname, '../..')
 
@@ -101,18 +103,6 @@ async function collectFilenames(): Promise<Target[]> {
   ]
 }
 
-const MIME_TYPES: Record<string, string> = {
-  '.jpeg': 'image/jpeg',
-  '.jpg': 'image/jpeg',
-  '.pdf': 'application/pdf',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-}
-
-function contentTypeFor(filename: string): string {
-  return MIME_TYPES[path.extname(filename).toLowerCase()] ?? 'application/octet-stream'
-}
-
 async function main() {
   if (!token && !dryRun) {
     throw new Error('BLOB_READ_WRITE_TOKEN is required (or pass --dry-run).')
@@ -158,7 +148,7 @@ async function main() {
         access: 'public',
         addRandomSuffix: false,
         allowOverwrite: true,
-        contentType: contentTypeFor(filename),
+        contentType: contentTypeFor(filename, body),
         token,
       })
 
