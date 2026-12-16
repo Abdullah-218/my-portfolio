@@ -1590,6 +1590,7 @@ main.shell {
   border-radius: 14px;
   background: var(--surface);
   overflow: hidden;
+  transform-origin: left center;
   transition:
     border-color 0.22s ease,
     transform 0.22s ease,
@@ -1598,9 +1599,12 @@ main.shell {
 
 .featured-post:hover,
 .featured-post:focus-visible {
+  z-index: 1;
   border-color: var(--accent);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px -20px var(--accent);
+  transform: translate(6px, -4px) scale(1.025);
+  box-shadow:
+    0 22px 44px -18px var(--accent),
+    0 10px 24px -14px rgba(0, 0, 0, 0.55);
 }
 
 .featured-post__visual {
@@ -3259,6 +3263,11 @@ main.shell {
   }
 
   .timeline__group:hover {
+    transform: none;
+  }
+
+  .featured-post:hover,
+  .featured-post:focus-visible {
     transform: none;
   }
 
