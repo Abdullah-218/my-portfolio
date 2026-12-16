@@ -1,5 +1,7 @@
 import type { Media } from '@/payload-types'
 
+import { blobUrl } from './blob-url'
+
 type SizeName = 'square' | 'card' | 'wide' | 'portrait' | 'gallery'
 type MediaLike = number | Media | null | undefined
 
@@ -12,9 +14,9 @@ export function mediaUrl(value: MediaLike, size?: SizeName): string | null {
   if (!media) return null
   if (size) {
     const sized = media.sizes?.[size]
-    if (sized?.url) return sized.url
+    if (sized?.url) return blobUrl(sized.url)
   }
-  return media.url ?? null
+  return blobUrl(media.url)
 }
 
 export function mediaAlt(value: MediaLike, fallback = ''): string {
