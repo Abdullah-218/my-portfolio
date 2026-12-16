@@ -6,6 +6,7 @@ const BASE = 'https://store123.public.blob.vercel-storage.com'
 
 afterEach(() => {
   delete process.env.NEXT_PUBLIC_BLOB_BASE_URL
+  delete process.env.VERCEL
 })
 
 describe('blobUrl', () => {
@@ -33,6 +34,13 @@ describe('blobUrl', () => {
 
   it('leaves URLs untouched when no base URL is configured', () => {
     expect(blobUrl('/api/media/file/Me')).toBe('/api/media/file/Me')
+  })
+
+  it('uses the production Blob store when running on Vercel without an override', () => {
+    process.env.VERCEL = '1'
+    expect(blobUrl('/api/media/file/Me')).toBe(
+      'https://g5ohsfo80ipezs9m.public.blob.vercel-storage.com/Me',
+    )
   })
 
   it('leaves already-absolute and unrelated URLs untouched', () => {

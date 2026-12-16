@@ -133,13 +133,12 @@ is gitignored and absent on Vercel. In that case check that the Blob store is
 connected to the project's **Production** environment (the token should start
 with `vercel_blob_rw_<current store id>_`) and redeploy.
 
-As a safety net, `NEXT_PUBLIC_BLOB_BASE_URL` makes the frontend rewrite any
-`/api/media/file/*` or `/api/documents/file/*` URL to the public Blob store
-itself (`src/lib/blob-url.ts`). Set it in Vercel to
-`https://<store-id>.public.blob.vercel-storage.com` so images keep loading even
-when the token is missing; leave it unset locally so uploads are read from
-`public/media`. This only affects public reads; admin uploads still require
-`BLOB_READ_WRITE_TOKEN` to be connected to the Production environment.
+As a safety net, `src/lib/blob-url.ts` rewrites `/api/media/file/*` and
+`/api/documents/file/*` URLs to the public Blob store. Vercel defaults to this
+project's current public store; `NEXT_PUBLIC_BLOB_BASE_URL` can override it if
+the store changes. Leave it unset locally so uploads use `public/media`. This
+only affects public reads; admin uploads still require `BLOB_READ_WRITE_TOKEN`
+to be connected to the Production environment.
 
 ## 5. Environment variables
 

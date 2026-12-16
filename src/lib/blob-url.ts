@@ -6,7 +6,11 @@
  * Read lazily so tests and local dev can change it at runtime.
  */
 function blobBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_BLOB_BASE_URL ?? '').replace(/\/+$/, '')
+  const configured = process.env.NEXT_PUBLIC_BLOB_BASE_URL
+  const productionDefault = process.env.VERCEL
+    ? 'https://g5ohsfo80ipezs9m.public.blob.vercel-storage.com'
+    : ''
+  return (configured || productionDefault).replace(/\/+$/, '')
 }
 
 const UPLOAD_PROXY = /^\/api\/(?:media|documents)\/file\//
