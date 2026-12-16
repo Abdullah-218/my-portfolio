@@ -298,6 +298,10 @@ src/
 
 ## Production notes
 
+See [docs/deploy-vercel.md](docs/deploy-vercel.md) for the full Vercel + Neon +
+Blob runbook, including why the database transfer is split into a schema step
+and a data step.
+
 - **Database:** use a managed Postgres (Neon, Supabase, Railway). Set `DATABASE_URL`.
 - **Migrations:** run `npx payload migrate` during deploy. Dev uses schema push.
   The initial migration lives in `src/migrations/`. On Vercel, set the Build
