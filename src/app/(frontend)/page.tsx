@@ -18,7 +18,7 @@ export const revalidate = 60
 export async function generateMetadata(): Promise<Metadata> {
   const payload = await getClient()
   const settings = await payload.findGlobal({ slug: 'site-settings' })
-  return { title: `Home · ${settings.name || 'Abdullah'}` }
+  return { title: settings.name || 'Abdullah' }
 }
 
 const DEFAULT_ORDER = ['hero', 'featuredProjects', 'recommendations', 'contact']

@@ -26,7 +26,9 @@ export default function SiteHeader({ name, githubUrl, linkedinUrl, email }: Prop
   const pathname = usePathname()
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+    href === '/'
+      ? !pathname || pathname === '/' || pathname === '/index'
+      : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <header className="site-header">

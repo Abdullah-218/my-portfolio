@@ -1,15 +1,13 @@
 import type { Metadata } from 'next'
-import { cookies } from 'next/headers'
 
 import Breadcrumb from '@/components/Breadcrumb'
 import PromptHeading from '@/components/PromptHeading'
 import RecommendationCard from '@/components/RecommendationCard'
 import RecommendationForm from '@/components/RecommendationForm'
 import { getClient } from '@/lib/payload'
-import { AUTHOR_COOKIE, verifyAuthor } from '@/lib/recommendation-auth'
 import type { Recommendation } from '@/payload-types'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 const PAGE_DESCRIPTION =
   "Real people, real experiences, and perspectives from those I've worked, learned, and built alongside. Because there's more to a developer than what shows up in a GitHub contribution graph."
@@ -19,20 +17,7 @@ export const metadata: Metadata = {
   description: PAGE_DESCRIPTION,
 }
 
-const OAUTH_ERRORS: Record<string, string> = {
-  oauth_not_configured:
-    'That sign-in provider is not configured yet. Add its client ID and secret to .env.',
-  oauth_state: 'The sign-in session expired. Please try again.',
-  oauth_token: 'The provider rejected the sign-in. Please try again.',
-  oauth_profile: 'Could not read your profile from the provider. Please try again.',
-}
-
-export default async function RecommendationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>
-}) {
-  const { error } = await searchParams
+export default async function RecommendationsPage() {
   const payload = await getClient()
 
   const result = await payload.find({
@@ -42,9 +27,6 @@ export default async function RecommendationsPage({
     limit: 100,
     depth: 2,
   })
-
-  const token = (await cookies()).get(AUTHOR_COOKIE)?.value
-  const author = verifyAuthor(token)
 
   return (
     <>
@@ -111,10 +93,7 @@ export default async function RecommendationsPage({
             </ul>
           </div>
 
-          <RecommendationForm
-            verifiedAs={author?.displayName ?? null}
-            oauthError={error ? (OAUTH_ERRORS[error] ?? 'Sign-in failed. Please try again.') : null}
-          />
+          <RecommendationForm />
         </div>
       </section>
     </>

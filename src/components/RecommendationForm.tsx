@@ -1,19 +1,54 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { GithubIcon, LinkedinIcon } from './icons'
 
 type Props = {
-  verifiedAs: string | null
+  verifiedAs?: string | null
   oauthError?: string | null
 }
 
 type State = 'idle' | 'sending' | 'sent' | 'error'
 
-export default function RecommendationForm({ verifiedAs, oauthError }: Props) {
+const OAUTH_ERRORS: Record<string, string> = {
+  oauth_not_configured:
+    'That sign-in provider is not configured yet. Add its client ID and secret to .env.',
+  oauth_state: 'The sign-in session expired. Please try again.',
+  oauth_token: 'The provider rejected the sign-in. Please try again.',
+  oauth_profile: 'Could not read your profile from the provider. Please try again.',
+}
+
+export default function RecommendationForm({ verifiedAs: initialVerifiedAs, oauthError: initialOauthError }: Props) {
+  const [verifiedAs, setVerifiedAs] = useState<string | null>(initialVerifiedAs ?? null)
+  const [oauthError, setOauthError] = useState<string | null>(initialOauthError ?? null)
   const [state, setState] = useState<State>('idle')
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    const errorCode = new URLSearchParams(window.location.search).get('error')
+    if (errorCode) {
+      setOauthError(OAUTH_ERRORS[errorCode] ?? 'Sign-in failed. Please try again.')
+    }
+
+    if (initialVerifiedAs !== undefined) return
+
+    let cancelled = false
+    fetch('/oauth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { displayName?: string | null } | null) => {
+        if (!cancelled && data && typeof data.displayName === 'string') {
+          setVerifiedAs(data.displayName)
+        }
+      })
+      .catch(() => {
+        // Ignore auth check failures and keep the sign-in UI.
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [initialVerifiedAs])
 
   if (!verifiedAs) {
     return (
