@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import ContentSections from '@/components/ContentSections'
 import PageToc from '@/components/PageToc'
@@ -18,7 +19,19 @@ export const revalidate = 60
 
 const FALLBACK_GITHUB = 'https://github.com/Abdullah-218'
 
-async function getPost(slug: string): Promise<Post | null> {
+export async function generateStaticParams() {
+  const payload = await getClient()
+  const result = await payload.find({
+    collection: 'posts',
+    where: { published: { equals: true } },
+    limit: 100,
+    depth: 0,
+    select: { slug: true },
+  })
+  return result.docs.map((doc) => ({ slug: doc.slug })).filter((item) => Boolean(item.slug))
+}
+
+const getPost = cache(async (slug: string): Promise<Post | null> => {
   const payload = await getClient()
   const result = await payload.find({
     collection: 'posts',
@@ -27,7 +40,7 @@ async function getPost(slug: string): Promise<Post | null> {
     depth: 1,
   })
   return (result.docs[0] as Post | undefined) ?? null
-}
+})
 
 export async function generateMetadata({
   params,
@@ -47,11 +60,12 @@ export async function generateMetadata({
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const post = await getPost(slug)
-  if (!post) notFound()
-
   const payload = await getClient()
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const [post, settings] = await Promise.all([
+    getPost(slug),
+    payload.findGlobal({ slug: 'site-settings', depth: 0 }),
+  ])
+  if (!post) notFound()
 
   const cover = mediaUrl(post.coverImage, 'wide')
   const sections = filledSections(post.sections)

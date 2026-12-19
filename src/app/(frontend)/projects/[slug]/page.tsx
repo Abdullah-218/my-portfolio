@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import ContentSections from '@/components/ContentSections'
 import PageToc from '@/components/PageToc'
@@ -15,7 +16,19 @@ import type { Project } from '@/payload-types'
 
 export const revalidate = 60
 
-async function getProject(slug: string): Promise<Project | null> {
+export async function generateStaticParams() {
+  const payload = await getClient()
+  const result = await payload.find({
+    collection: 'projects',
+    where: { published: { equals: true } },
+    limit: 100,
+    depth: 0,
+    select: { slug: true },
+  })
+  return result.docs.map((doc) => ({ slug: doc.slug })).filter((item) => Boolean(item.slug))
+}
+
+const getProject = cache(async (slug: string): Promise<Project | null> => {
   const payload = await getClient()
   const result = await payload.find({
     collection: 'projects',
@@ -24,7 +37,7 @@ async function getProject(slug: string): Promise<Project | null> {
     depth: 2,
   })
   return (result.docs[0] as Project | undefined) ?? null
-}
+})
 
 export async function generateMetadata({
   params,
